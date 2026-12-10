@@ -1,0 +1,274 @@
+{
+  "info": {
+    "name": "Qadam Events — live contract checks",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "catalogueHost",
+      "value": "app.ticketmaster.com"
+    },
+    {
+      "key": "catalogueKey",
+      "value": ""
+    },
+    {
+      "key": "backendHost",
+      "value": ""
+    },
+    {
+      "key": "backendPath",
+      "value": "/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "userId",
+      "value": ""
+    },
+    {
+      "key": "email",
+      "value": ""
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "name",
+      "value": ""
+    },
+    {
+      "key": "eventId",
+      "value": ""
+    },
+    {
+      "key": "catalogueEventId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Catalogue search",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "https://{{catalogueHost}}/discovery/v2/events.json?apikey={{catalogueKey}}&keyword=technology&page=0&size=12"
+      },
+      "response": []
+    },
+    {
+      "name": "Catalogue detail",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "https://{{catalogueHost}}/discovery/v2/events/{{catalogueEventId}}.json?apikey={{catalogueKey}}"
+      },
+      "response": []
+    },
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "https://{{backendHost}}{{backendPath}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Current user",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "https://{{backendHost}}{{backendPath}}/me"
+      },
+      "response": []
+    },
+    {
+      "name": "My events",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "https://{{backendHost}}{{backendPath}}/events?ownerId={{userId}}"
+      },
+      "response": []
+    },
+    {
+      "name": "One personal event",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "https://{{backendHost}}{{backendPath}}/events/{{eventId}}"
+      },
+      "response": []
+    },
+    {
+      "name": "Create event",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "https://{{backendHost}}{{backendPath}}/events",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Community workshop\",\n  \"description\": \"A hands-on community event\",\n  \"category\": \"Workshop\",\n  \"startAt\": \"2027-02-12T10:00:00Z\",\n  \"endAt\": \"2027-02-12T12:00:00Z\",\n  \"venue\": {\n    \"name\": \"Community hub\",\n    \"city\": \"Almaty\"\n  },\n  \"format\": \"Offline\",\n  \"price\": 0,\n  \"currency\": \"KZT\",\n  \"capacity\": 100,\n  \"ownerId\": \"{{userId}}\",\n  \"organizer\": \"{{name}}\",\n  \"contactEmail\": \"{{email}}\",\n  \"tags\": [\n    \"Technology\"\n  ],\n  \"status\": \"pending\",\n  \"archived\": false,\n  \"source\": \"personal\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Update event",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "https://{{backendHost}}{{backendPath}}/events/{{eventId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Updated workshop\",\n  \"description\": \"A hands-on community event\",\n  \"category\": \"Workshop\",\n  \"startAt\": \"2027-02-12T10:00:00Z\",\n  \"endAt\": \"2027-02-12T12:00:00Z\",\n  \"venue\": {\n    \"name\": \"Community hub\",\n    \"city\": \"Almaty\"\n  },\n  \"format\": \"Offline\",\n  \"price\": 0,\n  \"currency\": \"KZT\",\n  \"capacity\": 100,\n  \"ownerId\": \"{{userId}}\",\n  \"organizer\": \"{{name}}\",\n  \"contactEmail\": \"{{email}}\",\n  \"tags\": [\n    \"Technology\"\n  ],\n  \"status\": \"pending\",\n  \"archived\": false,\n  \"source\": \"personal\",\n  \"id\": \"{{eventId}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Delete event",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "https://{{backendHost}}{{backendPath}}/events/{{eventId}}"
+      },
+      "response": []
+    },
+    {
+      "name": "Register",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "https://{{backendHost}}{{backendPath}}/registrations",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"eventId\": \"{{catalogueEventId}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "My registrations",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "https://{{backendHost}}{{backendPath}}/registrations?userId={{userId}}"
+      },
+      "response": []
+    },
+    {
+      "name": "Community posts",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "https://{{backendHost}}{{backendPath}}/community?kind=post"
+      },
+      "response": []
+    },
+    {
+      "name": "Chat messages",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "https://{{backendHost}}{{backendPath}}/community?kind=message&parentId={{catalogueEventId}}"
+      },
+      "response": []
+    }
+  ]
+}

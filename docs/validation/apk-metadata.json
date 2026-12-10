@@ -1,0 +1,20 @@
+[
+  {
+    "version": "1.0.0",
+    "package": "kz.qadam.qadam_events",
+    "androidVersionCode": "2001",
+    "sizeBytes": 25597240,
+    "sha256": "33697f02ffaf7fdddda5f876eeddd362c14cb4aafb9e9dc3d793ed59e7d822fb",
+    "certificateSHA256": "f33c78643b7d881b99ed162faaaf62f86762ee55566d19035170dc01ab08b22d",
+    "signatureVerified": true
+  },
+  {
+    "version": "1.1.0",
+    "package": "kz.qadam.qadam_events",
+    "androidVersionCode": "2002",
+    "sizeBytes": 25662772,
+    "sha256": "0e0313ef9b15267a4ea7a0127aac4bd799db9c8137644a3d8f7198818fab1cb0",
+    "certificateSHA256": "f33c78643b7d881b99ed162faaaf62f86762ee55566d19035170dc01ab08b22d",
+    "signatureVerified": true
+  }
+]

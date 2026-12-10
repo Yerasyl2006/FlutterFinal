@@ -1,0 +1,1 @@
+{"USE_FAKES": false, "ENV_NAME": "production", "CATALOGUE_API_HOST": "app.ticketmaster.com", "CATALOGUE_API_KEY": "", "BACKEND_API_HOST": "", "BACKEND_API_PATH": "/api"}

@@ -1,0 +1,78 @@
+{
+  "kind": "Actual Android emulator release recording, offline demo mode",
+  "plannedDurationSeconds": 120,
+  "steps": [
+    {
+      "seconds": 3.3,
+      "action": "Explore catalogue"
+    },
+    {
+      "seconds": 12.0,
+      "action": "Open event details"
+    },
+    {
+      "seconds": 16.4,
+      "action": "View event information"
+    },
+    {
+      "seconds": 24.0,
+      "action": "Reopen persisted personal QR ticket"
+    },
+    {
+      "seconds": 32.1,
+      "action": "Open registered-participant group"
+    },
+    {
+      "seconds": 38.4,
+      "action": "Send a local demo group message"
+    },
+    {
+      "seconds": 46.4,
+      "action": "Return to discovery"
+    },
+    {
+      "seconds": 50.9,
+      "action": "Play bundled Reel offline"
+    },
+    {
+      "seconds": 60.5,
+      "action": "Swipe to next Reel"
+    },
+    {
+      "seconds": 68.0,
+      "action": "Profile with actual saved and joined counts"
+    },
+    {
+      "seconds": 74.9,
+      "action": "Open settings"
+    },
+    {
+      "seconds": 83.0,
+      "action": "Switch to dark theme"
+    },
+    {
+      "seconds": 90.1,
+      "action": "Open release About"
+    },
+    {
+      "seconds": 94.2,
+      "action": "Capture release version and environment"
+    },
+    {
+      "seconds": 101.5,
+      "action": "Return to profile"
+    },
+    {
+      "seconds": 105.9,
+      "action": "Show organizer event creation"
+    },
+    {
+      "seconds": 112.4,
+      "action": "Review organizer form sections"
+    },
+    {
+      "seconds": 117.9,
+      "action": "Return to discovery with preserved session"
+    }
+  ]
+}

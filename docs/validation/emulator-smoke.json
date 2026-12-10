@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-10",
+  "target": "Android emulator, API 35, x86_64",
+  "mode": "Installed signed release APK; offline demo repositories",
+  "checks": {
+    "release_install": true,
+    "organizer_login": true,
+    "session_survives_apk_update": true,
+    "event_save_persists": true,
+    "registration_qr": true,
+    "event_group_message_persists": true,
+    "bundled_reels_video_playback": true,
+    "dark_theme_survives_force_stop": true,
+    "session_survives_force_stop": true,
+    "logout_survives_force_stop": true
+  },
+  "not_verified": [
+    "Physical phone/mobile-data run",
+    "Live provider/backend without credentials",
+    "Real camera/photo hardware and permission variants",
+    "External native share destinations"
+  ]
+}

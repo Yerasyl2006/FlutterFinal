@@ -1,0 +1,339 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../../core/widgets/event_artwork.dart';
+import '../../../core/widgets/event_card.dart';
+import '../../../core/widgets/ui_actions.dart';
+import '../../auth/presentation/auth_notifier.dart';
+import '../../catalogue/domain/event.dart';
+import '../../favorites/presentation/favorites_notifier.dart';
+import '../../registration/presentation/registration_notifier.dart';
+import '../../registration/presentation/ticket_screen.dart';
+import '../../registration/presentation/scanner_screen.dart';
+import '../../chat/presentation/chat_screen.dart';
+import '../../community/presentation/community_notifier.dart';
+
+class EventDetailsScreen extends StatelessWidget {
+  const EventDetailsScreen({super.key, required this.event});
+  final Event event;
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: const Text('The next step'),
+      actions: [
+        IconButton(
+          tooltip: 'Share event',
+          onPressed:
+              () => shareText(
+                context,
+                '${event.title}\n${event.startAt}\n${event.venue.name}, ${event.venue.city}\n${event.url ?? ''}',
+              ),
+          icon: const Icon(Icons.ios_share_rounded),
+        ),
+      ],
+    ),
+    body: SingleChildScrollView(
+      padding: const EdgeInsets.all(22),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1000),
+          child: LayoutBuilder(
+            builder:
+                (context, constraints) =>
+                    constraints.maxWidth >= 600
+                        ? Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(child: _visual()),
+                            const SizedBox(width: 28),
+                            Expanded(child: _content(context)),
+                          ],
+                        )
+                        : Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _visual(),
+                            const SizedBox(height: 24),
+                            _content(context),
+                          ],
+                        ),
+          ),
+        ),
+      ),
+    ),
+  );
+  Widget _visual() => ClipRRect(
+    borderRadius: BorderRadius.circular(28),
+    child: EventArtwork(
+      seed: event.id,
+      cover: event.cover,
+      height: 330,
+      label: event.title.replaceAll(' ', '\n'),
+    ),
+  );
+  Widget _content(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(
+        event.category.toUpperCase(),
+        style: TextStyle(
+          color: Theme.of(context).colorScheme.primary,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 2,
+          fontSize: 11,
+        ),
+      ),
+      const SizedBox(height: 12),
+      Text(event.title, style: Theme.of(context).textTheme.headlineLarge),
+      const SizedBox(height: 18),
+      _line(
+        Icons.calendar_month_outlined,
+        event.tags.contains('Date TBA')
+            ? 'Date to be announced'
+            : '${eventDate(event)} ${event.startAt.toLocal().year}',
+        event.tags.contains('Date TBA')
+            ? 'Check the official event page'
+            : '${TimeOfDay.fromDateTime(event.startAt.toLocal()).format(context)} — ${TimeOfDay.fromDateTime(event.endAt.toLocal()).format(context)} · local time',
+      ),
+      _line(
+        Icons.location_on_outlined,
+        event.venue.name,
+        '${event.venue.city}${event.venue.address == null ? '' : ' · ${event.venue.address}'}',
+      ),
+      _line(
+        Icons.confirmation_number_outlined,
+        event.priceLabel,
+        '${event.format}${event.capacity == null ? '' : ' · ${event.capacity} spots'}',
+      ),
+      const SizedBox(height: 24),
+      Text(
+        'A little more about it',
+        style: Theme.of(context).textTheme.titleLarge,
+      ),
+      const SizedBox(height: 12),
+      Text(event.description, style: const TextStyle(height: 1.65)),
+      const SizedBox(height: 20),
+      Wrap(
+        spacing: 8,
+        children: [for (final tag in event.tags) Chip(label: Text(tag))],
+      ),
+      const SizedBox(height: 20),
+      ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: const CircleAvatar(child: Icon(Icons.hub_outlined)),
+        title: Text(event.organizer),
+        subtitle: const Text('Meet your organizer'),
+        trailing: const Icon(Icons.north_east_rounded),
+        onTap: () => _organizer(context),
+      ),
+      if (event.contactEmail.isNotEmpty)
+        TextButton.icon(
+          onPressed: () => openLink(context, 'mailto:${event.contactEmail}'),
+          icon: const Icon(Icons.mail_outline),
+          label: const Text('Contact organizer'),
+        ),
+      if (event.url != null)
+        TextButton.icon(
+          onPressed: () => openLink(context, event.url ?? ''),
+          icon: const Icon(Icons.open_in_new_rounded),
+          label: const Text('Official event website'),
+        ),
+      const SizedBox(height: 24),
+      _actions(context),
+      const SizedBox(height: 32),
+    ],
+  );
+  Widget _line(IconData icon, String title, String subtitle) => Padding(
+    padding: const EdgeInsets.only(bottom: 15),
+    child: Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: const Color(0xFF6840E8).withValues(alpha: .08),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Icon(icon, color: const Color(0xFF6840E8)),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+              Text(
+                subtitle,
+                style: const TextStyle(color: Color(0xFF7B8AA0), fontSize: 12),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+  Widget _actions(BuildContext context) {
+    final favorites = context.watch<FavoritesNotifier>();
+    final registrations = context.watch<RegistrationNotifier>();
+    final ticket = registrations.forEvent(event.id);
+    final user = context.watch<AuthNotifier>().user;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FilledButton.icon(
+          onPressed:
+              registrations.busy || !event.published
+                  ? null
+                  : () async {
+                    final vm = context.read<RegistrationNotifier>();
+                    final value = ticket ?? await vm.register(event);
+                    if (!context.mounted) return;
+                    if (value != null) {
+                      await Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder:
+                              (_) => TicketScreen(
+                                event: event,
+                                registration: value,
+                              ),
+                        ),
+                      );
+                    } else {
+                      showFailure(context, vm.error);
+                    }
+                  },
+          icon:
+              registrations.busy
+                  ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                  : const Icon(Icons.qr_code_rounded),
+          label: Text(
+            ticket != null
+                ? 'Open your ticket'
+                : event.published
+                ? 'Join this experience'
+                : 'Awaiting publication',
+          ),
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: 8,
+          children: [
+            OutlinedButton.icon(
+              onPressed:
+                  favorites.busy
+                      ? null
+                      : () async {
+                        final vm = context.read<FavoritesNotifier>();
+                        await vm.toggle(event);
+                        if (context.mounted) showFailure(context, vm.error);
+                      },
+              icon: Icon(
+                favorites.isSaved(event)
+                    ? Icons.bookmark
+                    : Icons.bookmark_border,
+              ),
+              label: const Text('Save'),
+            ),
+            OutlinedButton.icon(
+              onPressed:
+                  favorites.busy
+                      ? null
+                      : () async {
+                        final vm = context.read<FavoritesNotifier>();
+                        await vm.toggle(event, like: true);
+                        if (context.mounted) showFailure(context, vm.error);
+                      },
+              icon: Icon(
+                favorites.isLiked(event)
+                    ? Icons.favorite
+                    : Icons.favorite_border,
+              ),
+              label: const Text('Like'),
+            ),
+          ],
+        ),
+        if (ticket != null)
+          OutlinedButton.icon(
+            onPressed:
+                () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => ChatScreen(event: event),
+                  ),
+                ),
+            icon: const Icon(Icons.chat_bubble_outline),
+            label: const Text('Meet the event group'),
+          ),
+        if (user?.verified == true && event.ownerId == user?.id)
+          TextButton.icon(
+            onPressed:
+                () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => ScannerScreen(event: event),
+                  ),
+                ),
+            icon: const Icon(Icons.qr_code_scanner),
+            label: const Text('Check in attendees'),
+          ),
+      ],
+    );
+  }
+
+  Future<void> _organizer(BuildContext context) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder:
+          (sheet) => SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(28),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const CircleAvatar(
+                    radius: 35,
+                    child: Icon(Icons.hub_outlined, size: 32),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    event.organizer,
+                    style: Theme.of(sheet).textTheme.headlineSmall,
+                  ),
+                  const SizedBox(height: 8),
+                  const Text('Creating space for people and ideas.'),
+                  const SizedBox(height: 20),
+                  FilledButton(
+                    onPressed: () async {
+                      final vm = context.read<CommunityNotifier>();
+                      final ok = await vm.follow(
+                        event.ownerId.isEmpty ? event.organizer : event.ownerId,
+                      );
+                      if (sheet.mounted) {
+                        if (ok) {
+                          Navigator.pop(sheet);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'You are now following this organizer.',
+                              ),
+                            ),
+                          );
+                        } else {
+                          showFailure(sheet, vm.error);
+                        }
+                      }
+                    },
+                    child: const Text('Follow organizer'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+    );
+  }
+}

@@ -1,0 +1,26 @@
+Alias name: qadam-release
+Creation date: 10 дек. 2026?г.
+Entry type: PrivateKeyEntry
+Certificate chain length: 1
+Certificate[1]:
+Owner: CN=Qadam Events, OU=Student Project, O=Qadam, C=KZ
+Issuer: CN=Qadam Events, OU=Student Project, O=Qadam, C=KZ
+Serial number: e675da71ecfa36d4
+Valid from: Thu Dec 10 18:41:17 QYZT 2026 until: Mon Apr 27 18:41:17 QYZT 2054
+Certificate fingerprints:
+	 SHA1: EB:A0:76:57:8D:4B:A2:D0:CB:DD:33:DA:E8:B7:1B:8C:44:E6:6B:6A
+	 SHA256: F3:3C:78:64:3B:7D:88:1B:99:ED:16:2F:AA:AF:62:F8:67:62:EE:55:56:6D:19:03:51:70:DC:01:AB:08:B2:2D
+Signature algorithm name: SHA384withRSA
+Subject Public Key Algorithm: 2048-bit RSA key
+Version: 3
+
+Extensions: 
+
+#1: ObjectId: 2.5.29.14 Criticality=false
+SubjectKeyIdentifier [
+KeyIdentifier [
+0000: BC A7 27 54 67 1D 10 7C   4F 5A 49 19 1C FF 4B CC  ..'Tg...OZI...K.
+0010: F1 E6 7A B1                                        ..z.
+]
+]
+

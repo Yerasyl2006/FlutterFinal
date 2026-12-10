@@ -1,0 +1,19 @@
+# Decisions and review responsibilities
+
+These implementation choices require acceptance by the named team member and partner. Names assign review/defence responsibility; they do not claim those people authored an unreviewed decision.
+
+1. Provider + ChangeNotifier make state changes visible and testable; reject a global mutable singleton. Responsible: Tasbolat Yerassyl.
+2. A single HTTPS client handles statuses/timeouts; reject per-screen HTTP calls. Responsible: Tasbolat Yerassyl.
+3. Public catalogue calls omit Bearer credentials; reject one shared auth policy for both hosts. Responsible: Tasbolat Yerassyl.
+4. Ticketmaster is a provisional nested catalogue with official search/paging; reject a static catalogue in live mode and verify locale coverage before acceptance. Responsible: Tasbolat Yerassyl.
+5. Fakes persist device records and explicitly label demo behavior; reject local writes masquerading as server confirmation. Responsible: Abiev Bekarys.
+6. Secure storage holds sessions; preferences hold lightweight settings; reject token storage in plain preferences. Responsible: Abiev Bekarys.
+7. Imported photos and cache use documents storage; reject temporary file paths for permanent UI data. Responsible: Abiev Bekarys.
+8. A per-user provider scope is disposed on logout; reject stale account state leaking into another session. Responsible: Abiev Bekarys.
+9. Four independent Navigators preserve tab state; reject replacing the whole home screen on every tab selection. Responsible: Abiev Bekarys.
+10. New organizer events enter moderation; reject automatic unverified publication. Responsible: Abiev Bekarys.
+11. QR payloads contain opaque registration ids and event ids; reject embedding names/email. Responsible: Abiev Bekarys.
+12. Reel playback follows tab, route and application lifecycle; reject background audio from an inactive feed. Responsible: Tasbolat Yerassyl.
+13. Registration + Event are joined in a tested presentation model; reject joining raw JSON in widget build. Responsible: Tasbolat Yerassyl.
+14. Release signing requires a dedicated local keystore; reject debug-key fallback in release. Responsible: Abiev Bekarys.
+15. Required evidence remains unchecked until actually produced; reject fabricated GitHub releases, reviews, phone tests or instructor approval. Responsible: both members.

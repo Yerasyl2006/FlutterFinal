@@ -1,0 +1,103 @@
+00:00 +0: loading C:/dev/QadamEvents/test/core/api_client_test.dart
+00:00 +0: C:/dev/QadamEvents/test/core/api_client_test.dart: HTTP 401 maps to the correct exception
+00:00 +1: C:/dev/QadamEvents/test/core/api_client_test.dart: HTTP 404 maps to the correct exception
+00:00 +2: C:/dev/QadamEvents/test/core/api_client_test.dart: HTTP 422 maps to the correct exception
+00:00 +3: C:/dev/QadamEvents/test/core/api_client_test.dart: HTTP 500 maps to the correct exception
+00:00 +4: C:/dev/QadamEvents/test/core/api_client_test.dart: HTTP 503 maps to the correct exception
+00:00 +5: C:/dev/QadamEvents/test/core/api_client_test.dart: Socket exception maps to offline
+00:00 +6: C:/dev/QadamEvents/test/core/api_client_test.dart: Timeout maps to offline
+00:00 +7: C:/dev/QadamEvents/test/core/api_client_test.dart: Malformed JSON maps to bad response
+00:00 +8: C:/dev/QadamEvents/test/core/api_client_test.dart: Public API never receives Bearer credentials
+00:00 +9: C:/dev/QadamEvents/test/core/api_client_test.dart: Protected API receives Bearer and JSON POST
+00:00 +10: C:/dev/QadamEvents/test/core/api_client_test.dart: DELETE accepts 204 without attempting JSON decode
+00:00 +11: C:/dev/QadamEvents/test/core/api_client_test.dart: 401 triggers session callback
+00:00 +12: C:/dev/QadamEvents/test/core/api_client_test.dart: Missing backend fails honestly
+00:00 +13: C:/dev/QadamEvents/test/core/api_client_test.dart: Every exception has a specific user message
+00:00 +14: C:/dev/QadamEvents/test/features/auth/offline_identity_test.dart: Live session can reopen offline using its previously verified identity
+00:00 +15: C:/dev/QadamEvents/test/features/auth/offline_identity_test.dart: An identity cached for another token cannot be reused offline
+00:00 +16: C:/dev/QadamEvents/test/features/auth/offline_identity_test.dart: Revocation deletes both secure session and cached identity
+00:00 +17: C:/dev/QadamEvents/test/features/auth/offline_identity_test.dart: Offline without verified cached identity remains an honest error
+00:00 +18: C:/dev/QadamEvents/test/features/catalogue/cache_test.dart: File cache survives repository restart and retains the last successful response
+00:00 +19: C:/dev/QadamEvents/test/features/catalogue/cache_test.dart: Offline without any file cache stays a genuine connection error
+00:00 +20: C:/dev/QadamEvents/test/features/catalogue/cache_test.dart: A server failure does not silently replace the response with cached data
+00:00 +21: C:/dev/QadamEvents/test/features/catalogue/cache_test.dart: Malformed nested JSON is reported as a bad response instead of stale success
+00:01 +22: C:/dev/QadamEvents/test/features/catalogue/models_test.dart: Join selects the correct event from the independent catalogue
+00:01 +23: C:/dev/QadamEvents/test/features/catalogue/models_test.dart: Join rejects a registration whose catalogue item is gone
+00:01 +24: C:/dev/QadamEvents/test/features/catalogue/models_test.dart: Cache identity is stable SHA-256 and excludes page
+00:01 +25: C:/dev/QadamEvents/test/features/catalogue/models_test.dart: Provider price preserves actual currency
+00:01 +26: C:/dev/QadamEvents/test/features/catalogue/models_test.dart: Unknown provider price is not described as free
+00:01 +27: C:/dev/QadamEvents/test/features/catalogue/models_test.dart: Event serializes dates as UTC instants
+00:01 +28: C:/dev/QadamEvents/test/features/catalogue/models_test.dart: Event round trip includes nested venue
+00:01 +29: C:/dev/QadamEvents/test/features/catalogue/models_test.dart: Event wrong title type is rejected
+00:01 +30: C:/dev/QadamEvents/test/features/catalogue/models_test.dart: Nullable event fields survive round trip
+00:01 +31: C:/dev/QadamEvents/test/features/catalogue/models_test.dart: Venue accepts integer coordinates
+00:01 +32: C:/dev/QadamEvents/test/features/catalogue/models_test.dart: Venue rejects wrong city type
+00:01 +33: C:/dev/QadamEvents/test/features/catalogue/models_test.dart: Venue serialization is reversible
+00:01 +34: C:/dev/QadamEvents/test/features/catalogue/models_test.dart: User round trip preserves organizer status
+00:01 +35: C:/dev/QadamEvents/test/features/catalogue/models_test.dart: User invalid id rejected
+00:01 +36: C:/dev/QadamEvents/test/features/catalogue/models_test.dart: Community item round trip
+00:01 +37: C:/dev/QadamEvents/test/features/catalogue/models_test.dart: Community wrong text rejected
+00:01 +38: C:/dev/QadamEvents/test/features/catalogue/models_test.dart: Registration round trip
+00:01 +39: C:/dev/QadamEvents/test/features/catalogue/models_test.dart: Registration wrong user rejected
+00:01 +40: C:/dev/QadamEvents/test/features/catalogue/models_test.dart: Ticket payload contains no email or personal name
+00:01 +41: C:/dev/QadamEvents/test/features/catalogue/models_test.dart: Resource join matches registration with catalogue
+00:01 +42: C:/dev/QadamEvents/test/features/catalogue/models_test.dart: Resource join detects mismatch
+00:01 +43: C:/dev/QadamEvents/test/features/catalogue/models_test.dart: Search emits provider query with actual page
+00:01 +44: C:/dev/QadamEvents/test/features/catalogue/models_test.dart: Ticketmaster nested JSON and nullable values
+00:01 +45: C:/dev/QadamEvents/test/features/catalogue/models_test.dart: Archived events are not published
+00:01 +46: C:/dev/QadamEvents/test/features/catalogue/notifiers_test.dart: Catalogue loading transitions and data
+00:01 +47: C:/dev/QadamEvents/test/features/catalogue/notifiers_test.dart: Catalogue no connection then retry succeeds
+00:01 +48: C:/dev/QadamEvents/test/features/catalogue/notifiers_test.dart: Catalogue prevents duplicate requests
+00:01 +49: C:/dev/QadamEvents/test/features/catalogue/notifiers_test.dart: Pagination grows list without resetting first page
+00:01 +50: C:/dev/QadamEvents/test/features/catalogue/notifiers_test.dart: Disposed catalogue ignores notifications
+00:01 +51: C:/dev/QadamEvents/test/features/catalogue/notifiers_test.dart: Collection no connection and retry
+00:01 +52: C:/dev/QadamEvents/test/features/catalogue/notifiers_test.dart: Favorites failure keeps previous server state
+00:01 +53: C:/dev/QadamEvents/test/features/catalogue/notifiers_test.dart: Community offline and retry
+00:01 +54: C:/dev/QadamEvents/test/features/catalogue/notifiers_test.dart: Registration offline and retry
+00:01 +55: C:/dev/QadamEvents/test/features/catalogue/notifiers_test.dart: Chat gates users without a registration
+00:01 +56: C:/dev/QadamEvents/test/features/catalogue/notifiers_test.dart: Forced session revocation bypasses an active auth request
+00:01 +57: C:/dev/QadamEvents/test/features/catalogue/notifiers_test.dart: Forced session revocation is idempotent
+00:01 +58: C:/dev/QadamEvents/test/features/catalogue/notifiers_test.dart: Auth reports credential errors without signing in
+00:01 +59: C:/dev/QadamEvents/test/features/catalogue/notifiers_test.dart: Auth reports credential errors without signing in
+00:01 +60: C:/dev/QadamEvents/test/features/catalogue/notifiers_test.dart: Auth reports credential errors without signing in
+00:01 +61: C:/dev/QadamEvents/test/features/catalogue/notifiers_test.dart: Auth reports credential errors without signing in
+00:01 +62: C:/dev/QadamEvents/test/features/catalogue/notifiers_test.dart: Auth reports credential errors without signing in
+00:01 +63: C:/dev/QadamEvents/test/features/catalogue/notifiers_test.dart: Auth reports credential errors without signing in
+00:01 +64: C:/dev/QadamEvents/test/features/my_events/business_rules_test.dart: New submissions retain owner and enter moderation
+00:01 +65: C:/dev/QadamEvents/test/features/catalogue/notifiers_test.dart: Auth controlled offline error and retry
+00:01 +66: C:/dev/QadamEvents/test/features/catalogue/notifiers_test.dart: Auth controlled offline error and retry
+00:01 +67: C:/dev/QadamEvents/test/features/catalogue/notifiers_test.dart: Auth controlled offline error and retry
+00:01 +68: C:/dev/QadamEvents/test/features/catalogue/notifiers_test.dart: Auth controlled offline error and retry
+00:01 +69: C:/dev/QadamEvents/test/features/catalogue/notifiers_test.dart: Auth controlled offline error and retry
+00:01 +70: C:/dev/QadamEvents/test/features/catalogue/notifiers_test.dart: Auth controlled offline error and retry
+00:01 +71: C:/dev/QadamEvents/test/features/catalogue/notifiers_test.dart: Auth controlled offline error and retry
+00:01 +72: C:/dev/QadamEvents/test/features/catalogue/notifiers_test.dart: Auth controlled offline error and retry
+00:01 +73: C:/dev/QadamEvents/test/features/catalogue/notifiers_test.dart: Auth controlled offline error and retry
+00:01 +74: C:/dev/QadamEvents/test/features/catalogue/notifiers_test.dart: Auth controlled offline error and retry
+00:02 +75: C:/dev/QadamEvents/test/features/my_events/business_rules_test.dart: Registration never grants organizer permissions
+00:02 +76: C:/dev/QadamEvents/test/features/my_events/business_rules_test.dart: Secure session restores and logout removes token
+00:02 +77: C:/dev/QadamEvents/test/features/my_events/business_rules_test.dart: Settings survive recreation
+00:02 +78: C:/dev/QadamEvents/test/features/presentation_test.dart: Auth gate displays login without a session
+00:02 +79: C:/dev/QadamEvents/test/features/presentation_test.dart: Auth gate displays login without a session
+00:03 +80: C:/dev/QadamEvents/test/features/presentation_test.dart: Login validates next to fields
+00:03 +81: C:/dev/QadamEvents/test/features/presentation_test.dart: Catalogue displays offline error and working Retry
+00:04 +82: C:/dev/QadamEvents/test/features/presentation_test.dart: My Events displays 503 error and working Retry
+00:04 +83: C:/dev/QadamEvents/test/features/presentation_test.dart: Shared empty state offers action
+00:04 +84: C:/dev/QadamEvents/test/features/presentation_test.dart: Shared loading state is visible
+00:04 +85: C:/dev/QadamEvents/test/features/presentation_test.dart: Unverified users see organizer verification
+00:04 +86: C:/dev/QadamEvents/test/features/presentation_test.dart: Submit button is disabled while saving
+00:05 +87: C:/dev/QadamEvents/test/features/presentation_test.dart: Event form preserves fields when switching tabs
+00:06 +88: C:/dev/QadamEvents/test/features/presentation_test.dart: Event details render nested venue
+00:06 +89: C:/dev/QadamEvents/test/features/presentation_test.dart: Settings exposes persistent dark mode
+00:06 +90: C:/dev/QadamEvents/test/features/presentation_test.dart: Community posts render repository data
+00:06 +91: C:/dev/QadamEvents/test/features/presentation_test.dart: Comments have a genuine empty state
+00:06 +92: C:/dev/QadamEvents/test/features/presentation_test.dart: Chat refuses unregistered participants
+00:06 +93: C:/dev/QadamEvents/test/features/presentation_test.dart: Ticket renders personal QR and event title
+00:06 +94: C:/dev/QadamEvents/test/features/presentation_test.dart: Inactive Reels shows controls without fetching network video
+00:06 +95: C:/dev/QadamEvents/test/features/presentation_test.dart: Changing Reel categories returns the visible feed to its first video
+00:07 +96: C:/dev/QadamEvents/test/features/presentation_test.dart: Scanner exposes recoverable feedback if the camera request fails
+00:07 +97: C:/dev/QadamEvents/test/features/presentation_test.dart: A successful create opens My Events even if Profile was showing Settings and Saves
+00:08 +98: C:/dev/QadamEvents/test/features/presentation_test.dart: About exposes environment and host
+00:08 +99: C:/dev/QadamEvents/test/features/presentation_test.dart: Catalogue remains usable at 360px and largest font
+00:08 +100: C:/dev/QadamEvents/test/features/presentation_test.dart: Details adapt at tablet width
+00:08 +101: All tests passed!
