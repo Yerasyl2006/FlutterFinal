@@ -1,0 +1,120 @@
+{
+  "checkedAt": "2026-12-10T16:34:05.478406Z",
+  "transport": "HTTPS with normal certificate validation",
+  "host": "internet-lottery-kick-creator.trycloudflare.com",
+  "target": "Actual Flutter HTTP repositories and SQLite course backend",
+  "publicCatalogue": "Not part of this check; Ticketmaster key still required",
+  "calls": [
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/events",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/media",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/events",
+      "status": 201
+    },
+    {
+      "method": "GET",
+      "path": "/api/media/39dc7ad8196b1aa08856eafabc18cf67857541bdfccfc04e",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "path": "/api/events/f2e21a8ec9b6c903ba07b770ff53ad03",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/events/f2e21a8ec9b6c903ba07b770ff53ad03",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/saves",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/saves",
+      "status": 201
+    },
+    {
+      "method": "GET",
+      "path": "/api/saves",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/saves",
+      "status": 200
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/saves/f2e21a8ec9b6c903ba07b770ff53ad03",
+      "status": 204
+    },
+    {
+      "method": "GET",
+      "path": "/api/events/local-workshop",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/registrations",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/registrations",
+      "status": 409
+    },
+    {
+      "method": "POST",
+      "path": "/api/community",
+      "status": 201
+    },
+    {
+      "method": "GET",
+      "path": "/api/community",
+      "status": 200
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/events/f2e21a8ec9b6c903ba07b770ff53ad03",
+      "status": 204
+    },
+    {
+      "method": "GET",
+      "path": "/api/events/f2e21a8ec9b6c903ba07b770ff53ad03",
+      "status": 404
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "status": 204
+    },
+    {
+      "method": "GET",
+      "path": "/api/me",
+      "status": 401
+    }
+  ],
+  "passed": true
+}

@@ -1,7 +1,8 @@
 {
   "info": {
     "name": "Qadam Events — live contract checks",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Runnable collection with actual status/body assertions. Fill a private Postman environment; do not export tokens/passwords/keys to Git. No saved response or screenshot is fabricated. Backend flow was separately verified from Flutter over HTTPS; run this in Postman and capture your own redacted evidence."
   },
   "variable": [
     {
@@ -57,7 +58,19 @@
         "header": [],
         "url": "https://{{catalogueHost}}/discovery/v2/events.json?apikey={{catalogueKey}}&keyword=technology&page=0&size=12"
       },
-      "response": []
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Catalogue returns 200\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) { const j=pm.response.json(); const e=j._embedded && j._embedded.events; if(e && e.length) pm.environment.set(\"catalogueEventId\", e[0].id); }"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Catalogue detail",
@@ -66,6 +79,26 @@
         "header": [],
         "url": "https://{{catalogueHost}}/discovery/v2/events/{{catalogueEventId}}.json?apikey={{catalogueKey}}"
       },
+      "response": []
+    },
+    {
+      "name": "Backend health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "https://{{backendHost}}{{backendPath}}/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Backend is healthy\",()=>{pm.response.to.have.status(200);pm.expect(pm.response.json().storage).to.eql(\"sqlite\");});"
+            ]
+          }
+        }
+      ],
       "response": []
     },
     {
@@ -89,7 +122,19 @@
           }
         }
       },
-      "response": []
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Login returns 200\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) { const j=pm.response.json(); pm.environment.set(\"token\", j.token); pm.environment.set(\"userId\", j.user.id); }"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Current user",
@@ -150,7 +195,7 @@
         "url": "https://{{backendHost}}{{backendPath}}/events",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"title\": \"Community workshop\",\n  \"description\": \"A hands-on community event\",\n  \"category\": \"Workshop\",\n  \"startAt\": \"2027-02-12T10:00:00Z\",\n  \"endAt\": \"2027-02-12T12:00:00Z\",\n  \"venue\": {\n    \"name\": \"Community hub\",\n    \"city\": \"Almaty\"\n  },\n  \"format\": \"Offline\",\n  \"price\": 0,\n  \"currency\": \"KZT\",\n  \"capacity\": 100,\n  \"ownerId\": \"{{userId}}\",\n  \"organizer\": \"{{name}}\",\n  \"contactEmail\": \"{{email}}\",\n  \"tags\": [\n    \"Technology\"\n  ],\n  \"status\": \"pending\",\n  \"archived\": false,\n  \"source\": \"personal\"\n}",
+          "raw": "{\n  \"id\": \"\",\n  \"title\": \"Postman Qadam workshop\",\n  \"description\": \"Real REST CRUD demonstration for the course.\",\n  \"category\": \"Workshop\",\n  \"startAt\": \"{{startAt}}\",\n  \"endAt\": \"{{endAt}}\",\n  \"venue\": {\n    \"name\": \"Campus workshop room\",\n    \"city\": \"Almaty\"\n  },\n  \"format\": \"Offline\",\n  \"price\": 0,\n  \"currency\": \"KZT\",\n  \"priceKnown\": true,\n  \"capacity\": 20,\n  \"cover\": null,\n  \"url\": null,\n  \"ownerId\": \"{{userId}}\",\n  \"organizer\": \"Demo organizer\",\n  \"contactEmail\": \"organizer@qadam.demo\",\n  \"tags\": [\n    \"Course demo\"\n  ],\n  \"status\": \"published\",\n  \"archived\": false,\n  \"source\": \"personal\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -158,7 +203,30 @@
           }
         }
       },
-      "response": []
+      "response": [],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const start = new Date(Date.now() + 10*24*60*60*1000);",
+              "pm.environment.set(\"startAt\", start.toISOString());",
+              "pm.environment.set(\"endAt\", new Date(start.getTime()+2*60*60*1000).toISOString());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Created, pending moderation\", () => {pm.response.to.have.status(201); pm.expect(pm.response.json().status).to.eql(\"pending\");});",
+              "if(pm.response.code===201){const e=pm.response.json();pm.environment.set(\"eventId\",e.id);pm.environment.set(\"eventBody\",JSON.stringify(e));}"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Update event",
@@ -177,7 +245,7 @@
         "url": "https://{{backendHost}}{{backendPath}}/events/{{eventId}}",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"title\": \"Updated workshop\",\n  \"description\": \"A hands-on community event\",\n  \"category\": \"Workshop\",\n  \"startAt\": \"2027-02-12T10:00:00Z\",\n  \"endAt\": \"2027-02-12T12:00:00Z\",\n  \"venue\": {\n    \"name\": \"Community hub\",\n    \"city\": \"Almaty\"\n  },\n  \"format\": \"Offline\",\n  \"price\": 0,\n  \"currency\": \"KZT\",\n  \"capacity\": 100,\n  \"ownerId\": \"{{userId}}\",\n  \"organizer\": \"{{name}}\",\n  \"contactEmail\": \"{{email}}\",\n  \"tags\": [\n    \"Technology\"\n  ],\n  \"status\": \"pending\",\n  \"archived\": false,\n  \"source\": \"personal\",\n  \"id\": \"{{eventId}}\"\n}",
+          "raw": "{{eventBody}}",
           "options": {
             "raw": {
               "language": "json"
@@ -185,7 +253,27 @@
           }
         }
       },
-      "response": []
+      "response": [],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const e=JSON.parse(pm.environment.get(\"eventBody\"));e.title=\"Updated Postman workshop\";pm.environment.set(\"eventBody\",JSON.stringify(e));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Updated title\", () => {pm.response.to.have.status(200);pm.expect(pm.response.json().title).to.eql(\"Updated Postman workshop\");});"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Delete event",
@@ -199,7 +287,18 @@
         ],
         "url": "https://{{backendHost}}{{backendPath}}/events/{{eventId}}"
       },
-      "response": []
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Deleted\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Register",

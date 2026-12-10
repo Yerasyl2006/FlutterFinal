@@ -1,12 +1,13 @@
-Qadam Events — final validation, 2026-12-10
+Qadam Events — current verification
 
-Tests: 101 passed, runner time 00:08; no live network dependencies.
+Flutter offline tests: 105 passed; runner 00:06.
 flutter analyze: No issues found.
-dart format .: 76 files, 0 changed.
-Layer checker: exit 0, empty output.
-Signed local versions: 1.0.0 and 1.1.0; both arm64 signatures verified and certificate fingerprints match.
-Release APKs: arm64, armv7 and x86_64 built for 1.1.0; arm64 archive also retained for 1.0.0.
-Android emulator: actual installed release flow and persisted logout verified.
-Recording: 120.00 seconds of actual emulator screenrecord in offline demo mode.
+dart format .: 79 files, 0 changed.
+Layer checker: empty output.
+Backend real local HTTP/SQLite tests: 16 passed, 13.123 seconds.
+Actual Flutter repository HTTPS check: passed; see https-backend-smoke.json.
+GitHub baseline CI: passed. Final revision CI is verified after publication.
+Signed local Android versions: 1.0.0+1 and 1.1.0+2; obfuscated, per-version symbols.
+Emulator offline flow and 120-second recording verified earlier.
 
-Not established: live provider/backend responses or locale coverage; real-phone/mobile-data verification; two GitHub Releases; human pair PR reviews/contribution percentages; instructor proposal approval.
+Still pending: private Ticketmaster key and real catalogue/locale validation; Postman screenshots; permanent hosting if needed; physical-phone/mobile-data evidence; instructor approval; genuine pair PR reviews and contribution history. Releases published now do not establish a past milestone deadline.

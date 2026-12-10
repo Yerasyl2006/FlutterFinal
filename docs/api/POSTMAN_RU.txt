@@ -1,0 +1,8 @@
+POSTMAN — НАСТОЯЩИЕ ДОКАЗАТЕЛЬСТВА ДЛЯ СДАЧИ
+
+1. Импортируйте QadamEvents.postman_collection.json.
+2. Запустите python backend/live.py. В отдельном приватном Environment задайте backendHost без https://, backendPath=/api, catalogueHost=app.ticketmaster.com, catalogueKey=ваш ключ, email=organizer@qadam.demo, password=Qadam2026!. Не коммитьте Environment с секретами.
+3. Выполните Backend health → Login. Test-скрипт сохранит token и userId в Environment. Выполните My events → Create event → One personal event → Update event → Delete event. Скрипты выставят даты и eventId, проверят статус pending и изменение title. One personal event после удаления должен дать 404.
+4. Выполните Catalogue search → Catalogue detail. Search сохранит catalogueEventId; если выборка пуста, используйте другой keyword/город и проверьте реальное покрытие. После этого можно проверить Register/My registrations и Chat messages на публичном событии. Не выдавайте QR Qadam за официальный платный билет провайдера.
+5. Снимите скриншоты настоящих ответов двух API и сохраните в docs/: например postman-catalogue.png, postman-create.png, postman-update.png, postman-delete.png. Скройте параметры apikey, пароль, токен, email реального человека. Для 401 используйте неверный Bearer, для 404 удалённый eventId. Не публикуйте raw headers с Authorization.
+6. Отчёт https-backend-smoke.json подтверждает отдельный Flutter HTTPS-проход, но не заменяет именно Postman screenshots из задания. При остановке temporary tunnel его URL перестаёт работать; для следующего запуска обновите backendHost в Environment.

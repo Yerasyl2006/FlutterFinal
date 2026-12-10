@@ -4,6 +4,7 @@ import '../../../core/api/api_client.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/env.dart';
 import '../../../core/storage/json_store.dart';
+import '../../../core/storage/live_media.dart';
 import '../../../core/storage/secure_store.dart';
 import '../domain/app_user.dart';
 import '../domain/auth_repository.dart';
@@ -81,9 +82,9 @@ class HttpAuthRepository implements AuthRepository {
       _auth('register', {'name': name, 'email': email, 'password': password});
   @override
   Future<AppUser> update(AppUser user) async {
-    final saved = _parse(
-      await api.send('PUT', '$_path/me', body: user.toJson()),
-    );
+    final body = user.toJson();
+    body['photo'] = await LiveMedia.upload(api, user.photo);
+    final saved = _parse(await api.send('PUT', '$_path/me', body: body));
     await _cache(saved);
     return saved;
   }

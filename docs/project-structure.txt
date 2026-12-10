@@ -1,152 +1,61 @@
 QadamEvents/
+  .gitattributes
   .github/pull_request_template.md
   .github/workflows/flutter.yml
   .gitignore
   .metadata
+  CHANGELOG.md
+  PROPOSAL.md
+  README.md
+  TEAM.md
   analysis_options.yaml
   android/.gitignore
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/arm64-v8a/.cmake/api/v1/query/client-agp/cache-v2
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/arm64-v8a/.cmake/api/v1/query/client-agp/cmakeFiles-v1
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/arm64-v8a/.cmake/api/v1/query/client-agp/codemodel-v2
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/arm64-v8a/.cmake/api/v1/reply/cache-v2-57b21fe0e10ba9a7ea7c.json
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/arm64-v8a/.cmake/api/v1/reply/cmakeFiles-v1-68704978771bc059f8b7.json
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/arm64-v8a/.cmake/api/v1/reply/codemodel-v2-59ea5485a28aab28af2e.json
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/arm64-v8a/.cmake/api/v1/reply/directory-.-RelWithDebInfo-d0094a50bb2071803777.json
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/arm64-v8a/.cmake/api/v1/reply/index-2026-12-10T13-48-27-0096.json
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/arm64-v8a/additional_project_files.txt
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/arm64-v8a/android_gradle_build.json
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/arm64-v8a/android_gradle_build_mini.json
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/arm64-v8a/build.ninja
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/arm64-v8a/build_file_index.txt
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/arm64-v8a/cmake_install.cmake
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/arm64-v8a/CMakeCache.txt
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/arm64-v8a/CMakeFiles/3.22.1-g37088a8-dirty/CMakeCCompiler.cmake
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/arm64-v8a/CMakeFiles/3.22.1-g37088a8-dirty/CMakeCXXCompiler.cmake
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/arm64-v8a/CMakeFiles/3.22.1-g37088a8-dirty/CMakeDetermineCompilerABI_C.bin
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/arm64-v8a/CMakeFiles/3.22.1-g37088a8-dirty/CMakeDetermineCompilerABI_CXX.bin
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/arm64-v8a/CMakeFiles/3.22.1-g37088a8-dirty/CMakeSystem.cmake
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/arm64-v8a/CMakeFiles/3.22.1-g37088a8-dirty/CompilerIdC/CMakeCCompilerId.c
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/arm64-v8a/CMakeFiles/3.22.1-g37088a8-dirty/CompilerIdC/CMakeCCompilerId.o
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/arm64-v8a/CMakeFiles/3.22.1-g37088a8-dirty/CompilerIdCXX/CMakeCXXCompilerId.cpp
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/arm64-v8a/CMakeFiles/3.22.1-g37088a8-dirty/CompilerIdCXX/CMakeCXXCompilerId.o
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/arm64-v8a/CMakeFiles/cmake.check_cache
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/arm64-v8a/CMakeFiles/CMakeOutput.log
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/arm64-v8a/CMakeFiles/rules.ninja
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/arm64-v8a/CMakeFiles/TargetDirectories.txt
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/arm64-v8a/configure_fingerprint.bin
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/arm64-v8a/metadata_generation_command.txt
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/arm64-v8a/prefab_config.json
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/arm64-v8a/symbol_folder_index.txt
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/armeabi-v7a/.cmake/api/v1/query/client-agp/cache-v2
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/armeabi-v7a/.cmake/api/v1/query/client-agp/cmakeFiles-v1
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/armeabi-v7a/.cmake/api/v1/query/client-agp/codemodel-v2
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/armeabi-v7a/.cmake/api/v1/reply/cache-v2-3c9e970cdddd3c5ab69f.json
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/armeabi-v7a/.cmake/api/v1/reply/cmakeFiles-v1-8f86e0ed01d6ccb5c16a.json
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/armeabi-v7a/.cmake/api/v1/reply/codemodel-v2-f608630f1e612021571a.json
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/armeabi-v7a/.cmake/api/v1/reply/directory-.-RelWithDebInfo-d0094a50bb2071803777.json
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/armeabi-v7a/.cmake/api/v1/reply/index-2026-12-10T13-48-31-0906.json
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/armeabi-v7a/additional_project_files.txt
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/armeabi-v7a/android_gradle_build.json
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/armeabi-v7a/android_gradle_build_mini.json
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/armeabi-v7a/build.ninja
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/armeabi-v7a/build_file_index.txt
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/armeabi-v7a/cmake_install.cmake
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/armeabi-v7a/CMakeCache.txt
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/armeabi-v7a/CMakeFiles/3.22.1-g37088a8-dirty/CMakeCCompiler.cmake
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/armeabi-v7a/CMakeFiles/3.22.1-g37088a8-dirty/CMakeCXXCompiler.cmake
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/armeabi-v7a/CMakeFiles/3.22.1-g37088a8-dirty/CMakeDetermineCompilerABI_C.bin
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/armeabi-v7a/CMakeFiles/3.22.1-g37088a8-dirty/CMakeDetermineCompilerABI_CXX.bin
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/armeabi-v7a/CMakeFiles/3.22.1-g37088a8-dirty/CMakeSystem.cmake
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/armeabi-v7a/CMakeFiles/3.22.1-g37088a8-dirty/CompilerIdC/CMakeCCompilerId.c
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/armeabi-v7a/CMakeFiles/3.22.1-g37088a8-dirty/CompilerIdC/CMakeCCompilerId.o
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/armeabi-v7a/CMakeFiles/3.22.1-g37088a8-dirty/CompilerIdCXX/CMakeCXXCompilerId.cpp
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/armeabi-v7a/CMakeFiles/3.22.1-g37088a8-dirty/CompilerIdCXX/CMakeCXXCompilerId.o
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/armeabi-v7a/CMakeFiles/cmake.check_cache
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/armeabi-v7a/CMakeFiles/CMakeOutput.log
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/armeabi-v7a/CMakeFiles/rules.ninja
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/armeabi-v7a/CMakeFiles/TargetDirectories.txt
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/armeabi-v7a/configure_fingerprint.bin
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/armeabi-v7a/metadata_generation_command.txt
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/armeabi-v7a/prefab_config.json
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/armeabi-v7a/symbol_folder_index.txt
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/hash_key.txt
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/x86_64/.cmake/api/v1/query/client-agp/cache-v2
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/x86_64/.cmake/api/v1/query/client-agp/cmakeFiles-v1
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/x86_64/.cmake/api/v1/query/client-agp/codemodel-v2
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/x86_64/.cmake/api/v1/reply/cache-v2-101215a57ff489232f12.json
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/x86_64/.cmake/api/v1/reply/cmakeFiles-v1-f892db40ae0dee9ec92f.json
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/x86_64/.cmake/api/v1/reply/codemodel-v2-4ff6c18aaec8ced42fa6.json
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/x86_64/.cmake/api/v1/reply/directory-.-RelWithDebInfo-d0094a50bb2071803777.json
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/x86_64/.cmake/api/v1/reply/index-2026-12-10T13-48-34-0491.json
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/x86_64/additional_project_files.txt
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/x86_64/android_gradle_build.json
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/x86_64/android_gradle_build_mini.json
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/x86_64/build.ninja
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/x86_64/build_file_index.txt
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/x86_64/cmake_install.cmake
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/x86_64/CMakeCache.txt
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/x86_64/CMakeFiles/3.22.1-g37088a8-dirty/CMakeCCompiler.cmake
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/x86_64/CMakeFiles/3.22.1-g37088a8-dirty/CMakeCXXCompiler.cmake
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/x86_64/CMakeFiles/3.22.1-g37088a8-dirty/CMakeDetermineCompilerABI_C.bin
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/x86_64/CMakeFiles/3.22.1-g37088a8-dirty/CMakeDetermineCompilerABI_CXX.bin
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/x86_64/CMakeFiles/3.22.1-g37088a8-dirty/CMakeSystem.cmake
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/x86_64/CMakeFiles/3.22.1-g37088a8-dirty/CompilerIdC/CMakeCCompilerId.c
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/x86_64/CMakeFiles/3.22.1-g37088a8-dirty/CompilerIdC/CMakeCCompilerId.o
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/x86_64/CMakeFiles/3.22.1-g37088a8-dirty/CompilerIdCXX/CMakeCXXCompilerId.cpp
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/x86_64/CMakeFiles/3.22.1-g37088a8-dirty/CompilerIdCXX/CMakeCXXCompilerId.o
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/x86_64/CMakeFiles/cmake.check_cache
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/x86_64/CMakeFiles/CMakeOutput.log
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/x86_64/CMakeFiles/rules.ninja
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/x86_64/CMakeFiles/TargetDirectories.txt
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/x86_64/configure_fingerprint.bin
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/x86_64/metadata_generation_command.txt
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/x86_64/prefab_config.json
-  android/app/.cxx/RelWithDebInfo/1my3r6s5/x86_64/symbol_folder_index.txt
   android/app/build.gradle.kts
   android/app/src/debug/AndroidManifest.xml
   android/app/src/main/AndroidManifest.xml
-  android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
   android/app/src/main/kotlin/kz/qadam/qadam_events/MainActivity.kt
+  android/app/src/main/res/drawable-v21/launch_background.xml
   android/app/src/main/res/drawable/launch_background.xml
   android/app/src/main/res/drawable/qadam_icon_foreground.xml
-  android/app/src/main/res/drawable-v21/launch_background.xml
   android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
   android/app/src/main/res/mipmap-hdpi/ic_launcher.png
   android/app/src/main/res/mipmap-mdpi/ic_launcher.png
   android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
   android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
   android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+  android/app/src/main/res/values-night-v31/styles.xml
+  android/app/src/main/res/values-night/styles.xml
+  android/app/src/main/res/values-v31/styles.xml
   android/app/src/main/res/values/qadam_colors.xml
   android/app/src/main/res/values/styles.xml
-  android/app/src/main/res/values-night/styles.xml
-  android/app/src/main/res/values-night-v31/styles.xml
-  android/app/src/main/res/values-v31/styles.xml
   android/app/src/profile/AndroidManifest.xml
   android/build.gradle.kts
-  android/gradle/wrapper/gradle-wrapper.jar
-  android/gradle/wrapper/gradle-wrapper.properties
   android/gradle.properties
-  android/gradlew
-  android/gradlew.bat
-  android/qadam_events_android.iml
+  android/gradle/wrapper/gradle-wrapper.properties
   android/settings.gradle.kts
   assets/fonts/Inter.ttf
   assets/fonts/OFL.txt
   assets/media/.gitkeep
   assets/media/community.mp4
-  CHANGELOG.md
-  docs/api/contract.md
+  backend/README.md
+  backend/live.py
+  backend/server.py
+  backend/test_server.py
+  docs/SUBMISSION_TEAM_RU.txt
+  docs/api/POSTMAN_RU.txt
   docs/api/QadamEvents.postman_collection.json
+  docs/api/contract.md
   docs/architecture.md
   docs/decisions.md
   docs/defence-ru.md
   docs/final-requirements.md
   docs/package-metadata.json
   docs/packages.md
+  docs/project-structure.txt
   docs/qadam-demo-emulator.mp4
+  docs/release/README.md
   docs/release/device-verification.md
   docs/release/notes-1.1.0.md
-  docs/release/README.md
   docs/release/signing-certificate.txt
   docs/screenshots/create.png
   docs/screenshots/details.png
@@ -166,19 +75,23 @@ QadamEvents/
   docs/screenshots/profile.png
   docs/screenshots/screenshot_about_release_emulator.png
   docs/trace.md
+  docs/validation/SUMMARY.txt
   docs/validation/analyze.log
   docs/validation/android-build-1.0.0.log
   docs/validation/android-build.log
   docs/validation/apk-metadata.json
+  docs/validation/backend-tests.log
   docs/validation/emulator-flow.json
   docs/validation/emulator-smoke.json
   docs/validation/format.log
+  docs/validation/github-baseline-build.log
+  docs/validation/https-backend-smoke.json
+  docs/validation/https-backend-smoke.log
   docs/validation/layers.log
   docs/validation/recording-metadata.json
   docs/validation/screenshots.log
   docs/validation/signature-1.0.0.log
   docs/validation/signature-1.1.0.log
-  docs/validation/SUMMARY.txt
   docs/validation/tests-initial.log
   docs/validation/tests.log
   env/demo.json
@@ -187,6 +100,14 @@ QadamEvents/
   ios/Flutter/AppFrameworkInfo.plist
   ios/Flutter/Debug.xcconfig
   ios/Flutter/Release.xcconfig
+  ios/Runner.xcodeproj/project.pbxproj
+  ios/Runner.xcodeproj/project.xcworkspace/contents.xcworkspacedata
+  ios/Runner.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist
+  ios/Runner.xcodeproj/project.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings
+  ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme
+  ios/Runner.xcworkspace/contents.xcworkspacedata
+  ios/Runner.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist
+  ios/Runner.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings
   ios/Runner/AppDelegate.swift
   ios/Runner/Assets.xcassets/AppIcon.appiconset/Contents.json
   ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png
@@ -211,18 +132,8 @@ QadamEvents/
   ios/Runner/Assets.xcassets/LaunchImage.imageset/README.md
   ios/Runner/Base.lproj/LaunchScreen.storyboard
   ios/Runner/Base.lproj/Main.storyboard
-  ios/Runner/GeneratedPluginRegistrant.h
-  ios/Runner/GeneratedPluginRegistrant.m
   ios/Runner/Info.plist
   ios/Runner/Runner-Bridging-Header.h
-  ios/Runner.xcodeproj/project.pbxproj
-  ios/Runner.xcodeproj/project.xcworkspace/contents.xcworkspacedata
-  ios/Runner.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist
-  ios/Runner.xcodeproj/project.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings
-  ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme
-  ios/Runner.xcworkspace/contents.xcworkspacedata
-  ios/Runner.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist
-  ios/Runner.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings
   ios/RunnerTests/RunnerTests.swift
   lib/core/api/api_client.dart
   lib/core/api/api_exception.dart
@@ -232,6 +143,7 @@ QadamEvents/
   lib/core/navigation/routes.dart
   lib/core/state/feature_notifier.dart
   lib/core/storage/json_store.dart
+  lib/core/storage/live_media.dart
   lib/core/storage/photo_service.dart
   lib/core/storage/secure_store.dart
   lib/core/theme/app_theme.dart
@@ -291,24 +203,12 @@ QadamEvents/
   lib/features/settings/presentation/settings_notifier.dart
   lib/features/settings/presentation/settings_screen.dart
   lib/main.dart
-  PROPOSAL.md
   pubspec.lock
   pubspec.yaml
-  qadam_events.iml
-  README.md
-  release/1.0.0/QadamEvents-1.0.0-arm64.apk
-  release/1.0.0/QadamEvents-1.0.0-symbols.zip
-  release/1.0.0/symbols/app.android-arm.symbols
-  release/1.0.0/symbols/app.android-arm64.symbols
-  release/1.0.0/symbols/app.android-x64.symbols
-  release/1.1.0/QadamEvents-1.1.0-arm64.apk
-  release/1.1.0/QadamEvents-1.1.0-symbols.zip
-  release/1.1.0/symbols/app.android-arm.symbols
-  release/1.1.0/symbols/app.android-arm64.symbols
-  release/1.1.0/symbols/app.android-x64.symbols
+  release/README.md
   run-demo.cmd
-  TEAM.md
   test/core/api_client_test.dart
+  test/core/live_media_test.dart
   test/features/auth/offline_identity_test.dart
   test/features/catalogue/cache_test.dart
   test/features/catalogue/models_test.dart
@@ -318,6 +218,7 @@ QadamEvents/
   test/support/harness.dart
   tool/check_layers.ps1
   tool/check_layers.sh
+  tool/live_backend_test.dart
   tool/render_screenshots_test.dart
   web/favicon.png
   web/icons/Icon-192.png

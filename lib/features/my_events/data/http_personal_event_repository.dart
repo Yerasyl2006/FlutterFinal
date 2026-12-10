@@ -1,6 +1,7 @@
 import '../../../core/api/api_client.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/env.dart';
+import '../../../core/storage/live_media.dart';
 import '../../auth/domain/app_user.dart';
 import '../../catalogue/domain/event.dart';
 import '../domain/event_rules.dart';
@@ -39,11 +40,13 @@ class HttpPersonalEventRepository implements PersonalEventRepository {
     required bool creating,
   }) async {
     EventRules.authorize(event, user);
+    final body = event.toJson();
+    body['cover'] = await LiveMedia.upload(api, event.cover);
     return _parse(
       await api.send(
         creating ? 'POST' : 'PUT',
         creating ? _path : '$_path/${event.id}',
-        body: event.toJson(),
+        body: body,
       ),
     );
   }

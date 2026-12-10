@@ -1,4 +1,4 @@
-# Qadam Events — pair agreement
+# Qadam Events вЂ” pair agreement
 
 Members: **Tasbolat Yerassyl** and **Abiev Bekarys**, as supplied by the user.
 
@@ -26,25 +26,25 @@ Both members own feature work end-to-end and a shared technical area. Tests mirr
 
 Create real branches named `feature/<name>` and pull requests reviewed by the partner. Each reviewer makes at least one substantive change-request comment and verifies the change. Keep main protected. Before defence, each member implements a real change in their allocated area under their own configured Git name/email. Do not split generated commits artificially to fabricate contribution percentages.
 
-No remote repository or two-member commit history was supplied. Real PR links and acceptance signatures must be added by the team.
+Repository: https://github.com/Yerasyl2006/FlutterFinal . Source and signed releases are published during the current preparation. Genuine two-member PR reviews and acceptance signatures must still be added by the team.
 
 | Acceptance | Status |
 |---|---|
 | Tasbolat has reviewed/accepted allocated features | Pending |
 | Abiev has reviewed/accepted allocated features | Pending |
 | Instructor proposal approval | Pending; no evidence supplied |
-| Repository URL and reviewed pull requests | Pending |
+| Repository URL and reviewed pull requests | Repository published; human pair PR reviews pending |
 
 ## Contributions
 
-Paste the real output of `git shortlog -sn --all` here before defence. Neither contributor should fall below the brief’s 35% minimum, and both must be able to explain the partner’s decisions. Current contribution counts are not asserted.
+Paste the real output of `git shortlog -sn --all` here before defence. Neither contributor should fall below the briefвЂ™s 35% minimum, and both must be able to explain the partnerвЂ™s decisions. Current contribution counts are not asserted.
 
 ## Data sources
 
-Public catalogue: `https://app.ticketmaster.com/discovery/v2/`. Selected because it has nested event/venue/media/classification data and official query/paging. City coverage must be verified with the team’s API key; this is a provisional provider selection.
+Public catalogue: `https://app.ticketmaster.com/discovery/v2/`. Selected because it has nested event/venue/media/classification data and official query/paging. City coverage must be verified with the teamвЂ™s API key; this is a provisional provider selection.
 
-Collection/auth/community REST: configured with `BACKEND_API_HOST` and `BACKEND_API_PATH`; **base URL not yet supplied**. Real adapters implement the contract in `docs/api/contract.md`. Demo repositories persist locally and are explicitly labelled offline demo, not a hosted service.
+Collection/auth/community REST: local SQLite-backed HTTP service included in `backend/`. Base URL **http://127.0.0.1:8787/api**; Flutter connects through a trusted HTTPS reverse proxy or the explicitly started temporary tunnel in `backend/README.md`. The ignored generated `env/live.local.json` supplies its HTTPS hostname. This is a separate runnable course backend, not an in-app fake. A permanent hosted URL is not provisioned. Ticketmaster key/locale coverage remain pending.
 
 ## Decisions
 
-See `docs/decisions.md` for assigned decision-review owners, alternatives and tradeoffs. Add acceptance dates after each owner and reviewer actually verify the decision. See `docs/defence-ru.md` for each person’s demonstration and study plan.
+See `docs/decisions.md` for assigned decision-review owners, alternatives and tradeoffs. Add acceptance dates after each owner and reviewer actually verify the decision. See `docs/defence-ru.md` for each personвЂ™s demonstration and study plan.
