@@ -225,7 +225,7 @@ class Backend:
 
     @staticmethod
     def authorize(event, user):
-        require(user['verified'] and event['ownerId'] == user['id'], 'Only the verified owner can manage this event.', 403)
+        require(event['ownerId'] == user['id'], 'Only the event owner can manage this event.', 403)
 
     def validate_event(self, item, user, existing=None):
         for field in ('title', 'description', 'category'):
@@ -348,7 +348,6 @@ class Backend:
                     require(event.get('status') == 'published' or event.get('ownerId') == user['id'], 'Event unavailable.', 404)
                     return 200, event
                 return 200, self.rows('events', user['id'])
-            require(user['verified'], 'Organizer verification required.', 403)
             if method == 'POST' and not identifier:
                 item = self.validate_event(body, user)
                 return 201, self.put('events', item, user['id'])

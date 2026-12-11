@@ -33,6 +33,30 @@ void main() {
     expect(h.favorites.saved.length, 1);
   });
   test(
+    'Like and Save run independently with optimistic update and rollback',
+    () async {
+      final event = DemoEvents.all.first;
+      h.favoritesRepo.delay = const Duration(milliseconds: 25);
+      final likeFuture = h.favorites.toggle(event, like: true);
+      expect(h.favorites.isLiking(event.id), isTrue);
+      expect(h.favorites.isSaving(event.id), isFalse);
+      expect(h.favorites.isLiked(event), isTrue);
+      expect(h.favorites.isSaved(event), isFalse);
+
+      final saveFuture = h.favorites.toggle(event);
+      expect(h.favorites.isSaving(event.id), isTrue);
+      expect(await likeFuture, isTrue);
+      expect(await saveFuture, isTrue);
+      expect(h.favorites.isLiked(event), isTrue);
+      expect(h.favorites.isSaved(event), isTrue);
+
+      h.favoritesRepo.failNext = const NoConnectionException();
+      expect(await h.favorites.toggle(event, like: true), isFalse);
+      expect(h.favorites.isLiked(event), isTrue);
+      expect(h.favorites.isSaved(event), isTrue);
+    },
+  );
+  test(
     'HttpFavoritesRepository maps malformed responses to BadResponseException',
     () async {
       final repo = HttpFavoritesRepository(

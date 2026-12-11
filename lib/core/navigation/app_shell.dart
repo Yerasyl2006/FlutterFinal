@@ -4,6 +4,7 @@ import '../../features/catalogue/presentation/explore_screen.dart';
 import '../../features/create_event/presentation/create_event_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/reels/presentation/reels_screen.dart';
+import 'glass_tab_bar.dart';
 import 'reels_observer.dart';
 import 'routes.dart';
 
@@ -92,6 +93,7 @@ class _AppShellState extends State<AppShell> {
       }
     },
     child: Scaffold(
+      extendBody: true,
       body: IndexedStack(
         index: _index,
         children: List.generate(
@@ -110,31 +112,10 @@ class _AppShellState extends State<AppShell> {
           ),
         ),
       ),
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: GlassTabBar(
         selectedIndex: _index,
-        onDestinationSelected: _select,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.add_box_outlined),
-            selectedIcon: Icon(Icons.add_box_rounded),
-            label: 'Create',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.explore_outlined),
-            selectedIcon: Icon(Icons.explore_rounded),
-            label: 'Explore',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.play_circle_outline),
-            selectedIcon: Icon(Icons.play_circle_rounded),
-            label: 'Reels',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person_rounded),
-            label: 'Profile',
-          ),
-        ],
+        onSelect: _select,
+        darkSurface: _index == 2,
       ),
     ),
   );

@@ -34,7 +34,12 @@ class EventDetailsScreen extends StatelessWidget {
       ],
     ),
     body: SingleChildScrollView(
-      padding: const EdgeInsets.all(22),
+      padding: EdgeInsets.fromLTRB(
+        20,
+        16,
+        20,
+        MediaQuery.paddingOf(context).bottom + 32,
+      ),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1000),
@@ -235,57 +240,83 @@ class EventDetailsScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 10),
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          spacing: 8,
-          children: [
-            OutlinedButton.icon(
-              onPressed:
-                  favorites.busy
-                      ? null
-                      : () async {
-                        final vm = context.read<FavoritesNotifier>();
-                        await vm.toggle(event);
-                        if (context.mounted) showFailure(context, vm.error);
-                      },
-              icon:
-                  favorites.busy
-                      ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                      : Icon(
-                        favorites.isSaved(event)
-                            ? Icons.bookmark
-                            : Icons.bookmark_border,
-                      ),
-              label: const Text('Save'),
-            ),
-            OutlinedButton.icon(
-              onPressed:
-                  favorites.busy
-                      ? null
-                      : () async {
-                        final vm = context.read<FavoritesNotifier>();
-                        await vm.toggle(event, like: true);
-                        if (context.mounted) showFailure(context, vm.error);
-                      },
-              icon:
-                  favorites.busy
-                      ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                      : Icon(
-                        favorites.isLiked(event)
-                            ? Icons.favorite
-                            : Icons.favorite_border,
-                      ),
-              label: const Text('Like'),
-            ),
-          ],
+        Builder(
+          builder: (context) {
+            final saving = favorites.isSaving(event.id);
+            final liking = favorites.isLiking(event.id);
+            final saved = favorites.isSaved(event);
+            final liked = favorites.isLiked(event);
+            return Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed:
+                        saving
+                            ? null
+                            : () async {
+                              final vm = context.read<FavoritesNotifier>();
+                              await vm.toggle(event);
+                              if (context.mounted) {
+                                showFailure(context, vm.error);
+                              }
+                            },
+                    icon:
+                        saving
+                            ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                            : AnimatedScale(
+                              scale: saved ? 1.15 : 1.0,
+                              duration: const Duration(milliseconds: 180),
+                              curve: Curves.easeOutBack,
+                              child: Icon(
+                                saved
+                                    ? Icons.bookmark_rounded
+                                    : Icons.bookmark_border_rounded,
+                              ),
+                            ),
+                    label: Text(saved ? 'Saved' : 'Save'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed:
+                        liking
+                            ? null
+                            : () async {
+                              final vm = context.read<FavoritesNotifier>();
+                              await vm.toggle(event, like: true);
+                              if (context.mounted) {
+                                showFailure(context, vm.error);
+                              }
+                            },
+                    icon:
+                        liking
+                            ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                            : AnimatedScale(
+                              scale: liked ? 1.15 : 1.0,
+                              duration: const Duration(milliseconds: 180),
+                              curve: Curves.easeOutBack,
+                              child: Icon(
+                                liked
+                                    ? Icons.favorite_rounded
+                                    : Icons.favorite_border_rounded,
+                                color: liked ? const Color(0xFFE11D48) : null,
+                              ),
+                            ),
+                    label: Text(liked ? 'Liked' : 'Like'),
+                  ),
+                ),
+              ],
+            );
+          },
         ),
         if (ticket != null)
           OutlinedButton.icon(

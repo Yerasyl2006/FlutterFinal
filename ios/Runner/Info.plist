@@ -28,6 +28,8 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>Scan event tickets or take a profile photo.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Find upcoming events in your current city.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Choose an event cover or profile photo.</string>
 	<key>UIApplicationSceneManifest</key>

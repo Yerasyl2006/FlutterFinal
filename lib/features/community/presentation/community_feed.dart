@@ -15,6 +15,7 @@ class CommunityFeed extends StatelessWidget {
   Widget _screen(BuildContext context) {
     final vm = context.watch<CommunityNotifier>();
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         OutlinedButton.icon(
           onPressed: vm.busy ? null : () => _compose(context),

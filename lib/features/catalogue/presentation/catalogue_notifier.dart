@@ -11,9 +11,11 @@ import '../domain/kindred_country.dart';
 class CatalogueNotifier extends FeatureNotifier {
   CatalogueNotifier(this.repository, {String defaultCategory = ''})
     : query = CatalogueQuery(category: defaultCategory);
+
   final CatalogueRepository repository;
   CatalogueQuery query;
   List<Event> items = const [];
+  List<Event> _fetchedItems = const [];
   List<KindredCategory> categories = const [];
   List<KindredCountry> countries = const [];
   bool hasMore = false, stale = false;
@@ -28,9 +30,10 @@ class CatalogueNotifier extends FeatureNotifier {
     final result = await repository.search(requested);
     if (revision != _revision) return;
     query = requested;
-    items = List.unmodifiable(
-      more ? [...items, ...result.items] : result.items,
+    _fetchedItems = List.unmodifiable(
+      more ? [..._fetchedItems, ...result.items] : result.items,
     );
+    items = _orderForFeed(_fetchedItems, query.feed);
     hasMore = result.hasMore;
     stale = result.stale;
     savedAt = result.savedAt;
@@ -61,15 +64,37 @@ class CatalogueNotifier extends FeatureNotifier {
   }
 
   void apply(CatalogueQuery value) {
+    final previous = query;
+    final sameServerQuery =
+        mapEquals(previous.parameters(), value.parameters()) &&
+        previous.city.toLowerCase() == value.city.toLowerCase();
+    _debounce?.cancel();
+
+    if (sameServerQuery && _fetchedItems.isNotEmpty) {
+      query = value.copyWith(page: previous.page);
+      items = _orderForFeed(_fetchedItems, value.feed);
+      emit();
+      return;
+    }
+
     _revision++;
     query = value.copyWith(page: 0);
-    items = const [];
     if (busy) {
-      _debounce?.cancel();
       _debounce = Timer(const Duration(milliseconds: 100), () => apply(value));
       return;
     }
     unawaited(load());
+  }
+
+  List<Event> _orderForFeed(List<Event> source, String feed) {
+    if (feed == 'Popular') {
+      return List<Event>.unmodifiable(source.reversed);
+    }
+    if (feed == 'Upcoming') {
+      final copy = [...source]..sort((a, b) => a.startAt.compareTo(b.startAt));
+      return List<Event>.unmodifiable(copy);
+    }
+    return List<Event>.unmodifiable(source);
   }
 
   @override

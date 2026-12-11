@@ -102,45 +102,45 @@ class EventArtwork extends StatelessWidget {
               ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  'Q / COMMUNITY',
-                  style: TextStyle(
-                    color: Colors.white70,
-                    letterSpacing: 3,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
+          if (height >= 120)
+            Padding(
+              padding: const EdgeInsets.all(22),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Q / COMMUNITY',
+                    style: TextStyle(
+                      color: Colors.white70,
+                      letterSpacing: 3,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                ),
-                Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      label ?? 'Ideas meet.\nThings happen.',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 31,
-                        height: .98,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -1.2,
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        label ?? 'Ideas meet.\nThings happen.',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 31,
+                          height: .98,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: -1.2,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                const Icon(
-                  Icons.north_east_rounded,
-                  color: Colors.white,
-                  size: 24,
-                ),
-              ],
+                ],
+              ),
+            )
+          else
+            const Center(
+              child: Icon(Icons.event_rounded, color: Colors.white70, size: 28),
             ),
-          ),
         ],
       ),
     );

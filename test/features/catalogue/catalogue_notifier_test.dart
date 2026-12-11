@@ -53,4 +53,28 @@ void main() {
     local.registrations.dispose();
     local.favorites.dispose();
   });
+  test(
+    'Filter transitions keep items visible and avoid redundant reloads',
+    () async {
+      final beforeIds = h.catalogue.items.map((e) => e.id).toList();
+      expect(beforeIds, isNotEmpty);
+
+      h.catalogueRepo.failNext = const NoConnectionException();
+      h.catalogue.apply(h.catalogue.query.copyWith(feed: 'Popular'));
+      expect(h.catalogue.items, isNotEmpty);
+      expect(h.catalogue.items.map((e) => e.id).toList(), beforeIds.reversed);
+      expect(h.catalogue.error, isNull);
+
+      h.catalogue.apply(h.catalogue.query.copyWith(feed: ''));
+      expect(h.catalogue.items.map((e) => e.id).toList(), beforeIds);
+
+      // Server query change keeps existing items visible while request is in flight.
+      h.catalogueRepo.failNext = null;
+      h.catalogueRepo.delay = const Duration(milliseconds: 25);
+      h.catalogue.apply(h.catalogue.query.copyWith(country: 'NG'));
+      expect(h.catalogue.items, isNotEmpty);
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      expect(h.catalogue.items.every((e) => e.venue.country == 'NG'), isTrue);
+    },
+  );
 }

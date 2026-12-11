@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qadam_events/core/api/api_exception.dart';
+import 'package:qadam_events/features/auth/domain/app_user.dart';
 import 'package:qadam_events/features/catalogue/data/demo_events.dart';
 import 'package:qadam_events/features/catalogue/domain/catalogue_query.dart';
+import 'package:qadam_events/features/catalogue/domain/event.dart';
 import 'package:qadam_events/features/community/data/fake_community_repository.dart';
 import 'package:qadam_events/features/favorites/data/fake_favorites_repository.dart';
 import 'package:qadam_events/features/my_events/domain/event_rules.dart';
@@ -32,12 +34,32 @@ void main() {
     expect(EventRules.capacity('20'), isNull);
   });
   test(
-    'Unverified participant cannot publish',
+    'Anonymous user cannot manage events',
     () => expect(
-      () => EventRules.authorize(DemoEvents.all.first, Harness.student),
-      throwsA(isA<ClientException>()),
+      () => EventRules.authorize(
+        DemoEvents.all.first,
+        const AppUser(id: '', name: 'Anon', email: 'anon@example.com'),
+      ),
+      throwsA(isA<UnauthorizedException>()),
     ),
   );
+  test('Signed-in non-verified user creates pending event cleanly', () async {
+    final draft = Event(
+      id: '',
+      title: 'Student meetup',
+      description: 'Open discussion',
+      category: 'Meetup',
+      startAt: DateTime.utc(2027, 4, 1, 14),
+      endAt: DateTime.utc(2027, 4, 1, 16),
+      venue: DemoEvents.all.first.venue,
+      ownerId: Harness.student.id,
+      organizer: Harness.student.name,
+      contactEmail: Harness.student.email,
+    );
+    final saved = await h.eventRepo.create(draft, Harness.student);
+    expect(saved.ownerId, Harness.student.id);
+    expect(saved.status, 'pending');
+  });
   test(
     'Organizer cannot edit another ownerвЂ™s event',
     () => expect(

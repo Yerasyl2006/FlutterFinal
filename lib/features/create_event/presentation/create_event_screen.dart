@@ -5,7 +5,6 @@ import '../../../core/widgets/event_artwork.dart';
 import '../../../core/widgets/ui_actions.dart';
 import '../../catalogue/domain/event.dart';
 import '../../catalogue/domain/venue.dart';
-import '../../auth/presentation/auth_notifier.dart';
 import '../../my_events/domain/event_rules.dart';
 import '../../my_events/presentation/events_notifier.dart';
 
@@ -13,6 +12,7 @@ class CreateEventScreen extends StatefulWidget {
   const CreateEventScreen({super.key, this.event, this.onSaved});
   final Event? event;
   final ValueChanged<Event>? onSaved;
+
   @override
   State<CreateEventScreen> createState() => CreateEventState();
 }
@@ -25,6 +25,7 @@ class CreateEventState extends State<CreateEventScreen> {
   DateTime _start = DateTime.now().add(const Duration(days: 7)),
       _end = DateTime.now().add(const Duration(days: 7, hours: 2));
   bool _dirty = false, _leaving = false;
+
   static const _names = [
     'title',
     'description',
@@ -33,9 +34,18 @@ class CreateEventState extends State<CreateEventScreen> {
     'price',
     'capacity',
     'url',
-    'tags',
     'email',
   ];
+
+  static const _categories = [
+    'Hackathon',
+    'Conference',
+    'Workshop',
+    'Meetup',
+    'Lecture',
+    'Other',
+  ];
+
   @override
   void initState() {
     super.initState();
@@ -52,10 +62,9 @@ class CreateEventState extends State<CreateEventScreen> {
         'description': event.description,
         'location': event.venue.name,
         'city': event.venue.city,
-        'price': '${event.price}',
+        'price': event.price > 0 ? '${event.price}' : '',
         'capacity': '${event.capacity ?? ''}',
         'url': event.url ?? '',
-        'tags': event.tags.join(', '),
         'email': event.contactEmail,
       };
       for (final key in values.keys) {
@@ -96,6 +105,7 @@ class CreateEventState extends State<CreateEventScreen> {
         'Your unsaved event changes will be lost.',
         action: 'Discard',
       );
+
   Future<void> _date() async {
     final date = await showDatePicker(
       context: context,
@@ -145,6 +155,10 @@ class CreateEventState extends State<CreateEventScreen> {
     final vm = context.read<EventsNotifier>();
     final user = vm.user;
     final original = widget.event;
+    final venueName =
+        _text('location').isEmpty && _format == 'Online'
+            ? 'Online'
+            : _text('location');
     final event = Event(
       id: original?.id ?? '',
       title: _text('title'),
@@ -152,17 +166,13 @@ class CreateEventState extends State<CreateEventScreen> {
       category: _category,
       startAt: _start,
       endAt: _end,
-      venue: Venue(name: _text('location'), city: _text('city')),
+      venue: Venue(name: venueName, city: _text('city')),
       format: _format,
       price: double.tryParse(_text('price')) ?? 0,
       capacity: int.tryParse(_text('capacity')),
       url: _text('url').isEmpty ? null : _text('url'),
       cover: _cover,
-      tags: List.unmodifiable(
-        _text(
-          'tags',
-        ).split(',').map((s) => s.trim()).where((s) => s.isNotEmpty),
-      ),
+      tags: original?.tags ?? const [],
       ownerId: original?.ownerId ?? user.id,
       organizer: original?.organizer ?? user.name,
       contactEmail: _text('email'),
@@ -194,45 +204,39 @@ class CreateEventState extends State<CreateEventScreen> {
   }
 
   String _text(String key) => _fields[key]?.text.trim() ?? '';
+
   Widget _field(
     String key,
     String label, {
+    String? hint,
     bool required = false,
     int lines = 1,
     TextInputType? keyboard,
     TextInputAction? textInputAction,
     String? Function(String?)? validator,
-  }) => Padding(
-    padding: const EdgeInsets.only(bottom: 16),
-    child: TextFormField(
-      controller: _fields[key],
-      maxLines: lines,
-      keyboardType: keyboard,
-      textInputAction:
-          textInputAction ??
-          (lines > 1 ? TextInputAction.newline : TextInputAction.next),
-      onTapOutside: (_) => FocusScope.of(context).unfocus(),
-      decoration: InputDecoration(labelText: label),
-      validator:
-          validator ??
-          (s) =>
-              required && (s?.trim().isEmpty ?? true)
-                  ? 'This field is required.'
-                  : null,
-    ),
+  }) => TextFormField(
+    controller: _fields[key],
+    maxLines: lines,
+    keyboardType: keyboard,
+    textInputAction:
+        textInputAction ??
+        (lines > 1 ? TextInputAction.newline : TextInputAction.next),
+    onTapOutside: (_) => FocusScope.of(context).unfocus(),
+    decoration: InputDecoration(labelText: label, hintText: hint),
+    validator:
+        validator ??
+        (s) =>
+            required && (s?.trim().isEmpty ?? true)
+                ? 'This field is required.'
+                : null,
   );
-  @override
-  Widget build(BuildContext context) => _screen(context);
 
-  Widget _screen(BuildContext context) {
-    final user = context.watch<AuthNotifier>().user;
+  @override
+  Widget build(BuildContext context) {
     final vm = context.watch<EventsNotifier>();
-    if (!(user?.verified ?? false)) {
-      return Scaffold(
-        appBar: AppBar(title: const Text('Create something great')),
-        body: _verification(),
-      );
-    }
+    final scheme = Theme.of(context).colorScheme;
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
+
     return PopScope(
       canPop: !_dirty || _leaving,
       onPopInvokedWithResult: (didPop, result) async {
@@ -243,55 +247,188 @@ class CreateEventState extends State<CreateEventScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(
-            widget.event == null ? 'Create an experience' : 'Edit your event',
-          ),
+          title: Text(widget.event == null ? 'New event' : 'Edit event'),
         ),
         body: Form(
           key: _form,
           autovalidateMode: AutovalidateMode.onUserInteraction,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(22),
+            padding: EdgeInsets.fromLTRB(16, 12, 16, bottomInset + 108),
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 740),
+                constraints: const BoxConstraints(maxWidth: 680),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _intro(),
-                    const SizedBox(height: 24),
-                    _coverField(),
-                    const SizedBox(height: 28),
-                    _information(),
-                    _schedule(),
-                    _registration(vm),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'New events are submitted for moderation. Your organizer identity and existing moderation status are preserved when editing.',
-                      style: TextStyle(color: Color(0xFF7B8AA0), height: 1.5),
+                    _coverField(scheme),
+                    const SizedBox(height: 20),
+                    _sectionTitle('Basics'),
+                    _field(
+                      'title',
+                      'Event title',
+                      hint: 'e.g. Mobile Craft Workshop',
+                      required: true,
+                    ),
+                    const SizedBox(height: 12),
+                    _field(
+                      'description',
+                      'Description',
+                      hint: 'What should attendees expect?',
+                      required: true,
+                      lines: 4,
                     ),
                     const SizedBox(height: 20),
-                    FilledButton.icon(
-                      onPressed: vm.busy ? null : _save,
-                      icon:
-                          vm.busy
-                              ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                              : const Icon(Icons.north_east_rounded),
-                      label: Text(
-                        vm.busy
-                            ? 'Saving…'
-                            : widget.event == null
-                            ? 'Submit for review'
-                            : 'Save changes',
+                    _sectionTitle('Category & format'),
+                    DropdownButtonFormField<String>(
+                      // Keep Flutter 3.29 compatibility (initialValue added in 3.33).
+                      // ignore: deprecated_member_use
+                      value:
+                          _categories.contains(_category) ? _category : 'Other',
+                      decoration: const InputDecoration(labelText: 'Category'),
+                      items: [
+                        for (final v in _categories)
+                          DropdownMenuItem(value: v, child: Text(v)),
+                      ],
+                      onChanged:
+                          (v) => setState(() {
+                            _category = v ?? 'Other';
+                            _dirty = true;
+                          }),
+                    ),
+                    const SizedBox(height: 12),
+                    SegmentedButton<String>(
+                      segments: const [
+                        ButtonSegment(value: 'Offline', label: Text('Offline')),
+                        ButtonSegment(value: 'Online', label: Text('Online')),
+                        ButtonSegment(value: 'Hybrid', label: Text('Hybrid')),
+                      ],
+                      selected: {_format},
+                      onSelectionChanged:
+                          (selection) => setState(() {
+                            _format = selection.first;
+                            _dirty = true;
+                          }),
+                    ),
+                    const SizedBox(height: 20),
+                    _sectionTitle('Schedule'),
+                    _schedule(scheme),
+                    const SizedBox(height: 20),
+                    _sectionTitle('Location'),
+                    _field(
+                      'location',
+                      _format == 'Online'
+                          ? 'Platform or host (optional)'
+                          : 'Venue name',
+                      hint:
+                          _format == 'Online'
+                              ? 'Zoom, Google Meet…'
+                              : 'Smart.Point, Hub Hall…',
+                      validator:
+                          (s) =>
+                              _format != 'Online' && (s?.trim().isEmpty ?? true)
+                                  ? 'Enter a venue for offline or hybrid events.'
+                                  : null,
+                    ),
+                    const SizedBox(height: 12),
+                    _field(
+                      'city',
+                      _format == 'Online' ? 'City (optional)' : 'City',
+                      hint: 'Almaty, London…',
+                      required: _format != 'Online',
+                    ),
+                    const SizedBox(height: 20),
+                    _sectionTitle('Details & contact'),
+                    _field(
+                      'url',
+                      'Registration / meeting URL',
+                      hint: 'https://…',
+                      keyboard: TextInputType.url,
+                      validator:
+                          (s) =>
+                              EventRules.url(s, required: _format != 'Offline'),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _field(
+                            'price',
+                            'Price (KZT)',
+                            hint: '0 = free',
+                            keyboard: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            validator:
+                                (s) =>
+                                    s == null ||
+                                            s.isEmpty ||
+                                            (double.tryParse(s) ?? -1) >= 0
+                                        ? null
+                                        : 'Non-negative only.',
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _field(
+                            'capacity',
+                            'Capacity',
+                            hint: 'Optional',
+                            keyboard: TextInputType.number,
+                            validator: (s) => EventRules.capacity(s ?? ''),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    _field(
+                      'email',
+                      'Contact email (optional)',
+                      hint: 'you@example.com',
+                      keyboard: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.done,
+                      validator:
+                          (s) =>
+                              s == null ||
+                                      s.isEmpty ||
+                                      RegExp(
+                                        r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
+                                      ).hasMatch(s)
+                                  ? null
+                                  : 'Enter a valid email address.',
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Submitted events start as pending and go live after review.',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: scheme.onSurfaceVariant,
                       ),
                     ),
-                    const SizedBox(height: 30),
+                    const SizedBox(height: 18),
+                    FilledButton(
+                      onPressed: vm.busy ? null : _save,
+                      child:
+                          vm.busy
+                              ? const Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  ),
+                                  SizedBox(width: 10),
+                                  Text('Saving…'),
+                                ],
+                              )
+                              : Text(
+                                widget.event == null
+                                    ? 'Submit for review'
+                                    : 'Save changes',
+                              ),
+                    ),
                   ],
                 ),
               ),
@@ -302,33 +439,33 @@ class CreateEventState extends State<CreateEventScreen> {
     );
   }
 
-  Widget _intro() => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        'Big ideas deserve\na full room.',
-        style: Theme.of(context).textTheme.headlineLarge,
+  Widget _sectionTitle(String text) => Padding(
+    padding: const EdgeInsets.only(bottom: 10, left: 2),
+    child: Text(
+      text.toUpperCase(),
+      style: TextStyle(
+        fontSize: 11,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 1.2,
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
-      const SizedBox(height: 12),
-      const Text(
-        'Make your next event the one people talk about.',
-        style: TextStyle(color: Color(0xFF7B8AA0)),
-      ),
-    ],
+    ),
   );
-  Widget _coverField() => Column(
+
+  Widget _coverField(ColorScheme scheme) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       ClipRRect(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(18),
         child: EventArtwork(
           seed: 'create',
           cover: _cover,
-          label: 'Your idea.\nYour community.',
+          height: 156,
+          label: widget.event?.title ?? 'Event Cover',
         ),
       ),
-      Wrap(
-        spacing: 8,
+      const SizedBox(height: 8),
+      Row(
         children: [
           TextButton.icon(
             onPressed: () async {
@@ -348,8 +485,8 @@ class CreateEventState extends State<CreateEventScreen> {
                 }
               }
             },
-            icon: const Icon(Icons.add_photo_alternate_outlined),
-            label: Text(_cover == null ? 'Choose cover' : 'Change cover'),
+            icon: const Icon(Icons.add_photo_alternate_outlined, size: 18),
+            label: Text(_cover == null ? 'Add cover' : 'Change cover'),
           ),
           if (_cover != null)
             TextButton(
@@ -358,109 +495,47 @@ class CreateEventState extends State<CreateEventScreen> {
                     _cover = null;
                     _dirty = true;
                   }),
-              child: const Text('Remove'),
+              child: Text('Remove', style: TextStyle(color: scheme.error)),
             ),
         ],
       ),
     ],
   );
-  Widget _information() => Column(
-    children: [
-      _field('title', 'Event title', required: true),
-      _field('description', 'Tell the story', required: true, lines: 4),
-      DropdownButtonFormField<String>(
-        // Keep Flutter 3.29 compatibility (initialValue added in 3.33).
-        // ignore: deprecated_member_use
-        value:
-            [
-                  'Hackathon',
-                  'Conference',
-                  'Workshop',
-                  'Meetup',
-                  'Lecture',
-                  'Other',
-                ].contains(_category)
-                ? _category
-                : 'Other',
-        decoration: const InputDecoration(labelText: 'Category'),
-        items: [
-          for (final v in [
-            'Hackathon',
-            'Conference',
-            'Workshop',
-            'Meetup',
-            'Lecture',
-            'Other',
-          ])
-            DropdownMenuItem(value: v, child: Text(v)),
-        ],
-        onChanged:
-            (v) => setState(() {
-              _category = v ?? 'Other';
-              _dirty = true;
-            }),
-      ),
-      const SizedBox(height: 16),
-      _field('tags', 'Topics, separated by commas'),
-      DropdownButtonFormField<String>(
-        // Keep Flutter 3.29 compatibility (initialValue added in 3.33).
-        // ignore: deprecated_member_use
-        value: _format,
-        decoration: const InputDecoration(labelText: 'Event format'),
-        items: [
-          for (final v in ['Offline', 'Online', 'Hybrid'])
-            DropdownMenuItem(value: v, child: Text(v)),
-        ],
-        onChanged:
-            (v) => setState(() {
-              _format = v ?? 'Offline';
-              _dirty = true;
-            }),
-      ),
-      const SizedBox(height: 16),
-      _field(
-        'location',
-        'Venue / location',
-        validator:
-            (s) =>
-                _format != 'Online' && (s?.trim().isEmpty ?? true)
-                    ? 'Enter a venue for offline or hybrid events.'
-                    : null,
-      ),
-      _field('city', 'City', required: _format != 'Online'),
-    ],
-  );
-  Widget _schedule() => Column(
+
+  Widget _schedule(ColorScheme scheme) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Text('When it happens', style: Theme.of(context).textTheme.titleLarge),
-      const SizedBox(height: 16),
       TextFormField(
         key: ValueKey('date-$_start'),
         initialValue: _start.toString().substring(0, 10),
         readOnly: true,
         onTap: _date,
         decoration: const InputDecoration(
-          labelText: 'Event date',
-          suffixIcon: Icon(Icons.calendar_month_outlined),
+          labelText: 'Date',
+          suffixIcon: Icon(Icons.calendar_today_outlined, size: 18),
         ),
       ),
-      const SizedBox(height: 16),
-      Wrap(
-        spacing: 12,
-        runSpacing: 12,
+      const SizedBox(height: 10),
+      Row(
         children: [
-          OutlinedButton.icon(
-            onPressed: () => _time(false),
-            icon: const Icon(Icons.schedule_rounded),
-            label: Text(
-              'Starts ${TimeOfDay.fromDateTime(_start).format(context)}',
+          Expanded(
+            child: OutlinedButton.icon(
+              onPressed: () => _time(false),
+              icon: const Icon(Icons.schedule_rounded, size: 17),
+              label: Text(
+                'Start ${TimeOfDay.fromDateTime(_start).format(context)}',
+              ),
             ),
           ),
-          OutlinedButton.icon(
-            onPressed: () => _time(true),
-            icon: const Icon(Icons.schedule_rounded),
-            label: Text('Ends ${TimeOfDay.fromDateTime(_end).format(context)}'),
+          const SizedBox(width: 10),
+          Expanded(
+            child: OutlinedButton.icon(
+              onPressed: () => _time(true),
+              icon: const Icon(Icons.schedule_rounded, size: 17),
+              label: Text(
+                'End ${TimeOfDay.fromDateTime(_end).format(context)}',
+              ),
+            ),
           ),
         ],
       ),
@@ -470,119 +545,14 @@ class CreateEventState extends State<CreateEventScreen> {
             (state) =>
                 state.hasError
                     ? Padding(
-                      padding: const EdgeInsets.all(8),
+                      padding: const EdgeInsets.only(top: 6, left: 4),
                       child: Text(
                         state.errorText ?? '',
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
-                        ),
+                        style: TextStyle(fontSize: 12, color: scheme.error),
                       ),
                     )
-                    : const SizedBox(height: 16),
+                    : const SizedBox.shrink(),
       ),
     ],
-  );
-  Widget _registration(EventsNotifier vm) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      _field(
-        'url',
-        'Registration / meeting URL',
-        keyboard: TextInputType.url,
-        validator: (s) => EventRules.url(s, required: _format != 'Offline'),
-      ),
-      _field(
-        'capacity',
-        'Maximum participants (optional)',
-        keyboard: TextInputType.number,
-        validator: (s) => EventRules.capacity(s ?? ''),
-      ),
-      _field(
-        'price',
-        'Price in KZT (empty = free)',
-        keyboard: const TextInputType.numberWithOptions(decimal: true),
-        validator:
-            (s) =>
-                s == null || s.isEmpty || (double.tryParse(s) ?? -1) >= 0
-                    ? null
-                    : 'Enter a non-negative price.',
-      ),
-      _field(
-        'email',
-        'Organizer contact email',
-        keyboard: TextInputType.emailAddress,
-        textInputAction: TextInputAction.done,
-        validator:
-            (s) =>
-                s == null ||
-                        s.isEmpty ||
-                        RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(s)
-                    ? null
-                    : 'Enter a valid email address.',
-      ),
-      Text(
-        'Organizer: ${vm.user.name}',
-        style: const TextStyle(fontWeight: FontWeight.w700),
-      ),
-    ],
-  );
-  Widget _verification() => Center(
-    child: SingleChildScrollView(
-      padding: const EdgeInsets.all(32),
-      child: Column(
-        children: [
-          const Icon(
-            Icons.verified_user_outlined,
-            size: 64,
-            color: Color(0xFF6840E8),
-          ),
-          const SizedBox(height: 24),
-          Text(
-            'Great events start\nwith trusted people.',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.headlineLarge,
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            'Organizer verification is required before you can submit an event. Your request will be reviewed; this does not automatically grant publishing access.',
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 24),
-          FilledButton.icon(
-            onPressed:
-                context.watch<AuthNotifier>().busy
-                    ? null
-                    : () async {
-                      final auth = context.read<AuthNotifier>();
-                      final ok = await auth.verify();
-                      if (mounted) {
-                        if (ok) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Verification request submitted.'),
-                            ),
-                          );
-                        } else {
-                          showFailure(context, auth.error);
-                        }
-                      }
-                    },
-            icon:
-                context.watch<AuthNotifier>().busy
-                    ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                    : const Icon(Icons.verified_outlined),
-            label: Text(
-              context.watch<AuthNotifier>().busy
-                  ? 'Submitting…'
-                  : 'Request organizer verification',
-            ),
-          ),
-        ],
-      ),
-    ),
   );
 }

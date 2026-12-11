@@ -75,4 +75,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('Save and Like buttons operate independently while in flight', (
+    tester,
+  ) async {
+    h.favoritesRepo.delay = const Duration(milliseconds: 60);
+    await tester.pumpWidget(
+      h.wrap(EventDetailsScreen(event: DemoEvents.all.first)),
+    );
+    await tester.pumpAndSettle();
+
+    final saveBtn = find.widgetWithText(OutlinedButton, 'Save');
+    final likeBtn = find.widgetWithText(OutlinedButton, 'Like');
+    await tester.ensureVisible(likeBtn);
+    await tester.tap(likeBtn);
+    await tester.pump(const Duration(milliseconds: 10));
+
+    final optimisticLikedBtn = find.widgetWithText(OutlinedButton, 'Liked');
+    expect(tester.widget<OutlinedButton>(saveBtn).onPressed, isNotNull);
+    expect(tester.widget<OutlinedButton>(optimisticLikedBtn).onPressed, isNull);
+
+    await tester.pumpAndSettle();
+    expect(h.favorites.isLiked(DemoEvents.all.first), isTrue);
+    expect(h.favorites.isSaved(DemoEvents.all.first), isFalse);
+  });
 }

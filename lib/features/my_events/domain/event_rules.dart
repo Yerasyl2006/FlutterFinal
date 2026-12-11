@@ -4,10 +4,8 @@ import '../../catalogue/domain/event.dart';
 
 abstract final class EventRules {
   static void authorize(Event event, AppUser user) {
-    if (!user.verified) {
-      throw const ClientException(
-        'Only verified organizers can publish or manage events.',
-      );
+    if (user.id.trim().isEmpty) {
+      throw const UnauthorizedException();
     }
     if (event.ownerId != user.id) {
       throw const ClientException(
@@ -18,6 +16,7 @@ abstract final class EventRules {
 
   static String? endTime(DateTime start, DateTime end) =>
       end.isAfter(start) ? null : 'End time must be after start time.';
+
   static String? url(String? value, {bool required = false}) {
     if (value == null || value.trim().isEmpty) {
       return required ? 'A meeting or registration URL is required.' : null;

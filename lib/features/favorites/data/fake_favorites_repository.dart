@@ -7,6 +7,7 @@ class FakeFavoritesRepository implements FavoritesRepository {
   FakeFavoritesRepository(this.store);
   final JsonStore store;
   ApiException? failNext;
+  Duration delay = Duration.zero;
   void _check() {
     final e = failNext;
     failNext = null;
@@ -15,6 +16,7 @@ class FakeFavoritesRepository implements FavoritesRepository {
 
   @override
   Future<List<Event>> list(String userId, String kind) async {
+    if (delay != Duration.zero) await Future<void>.delayed(delay);
     _check();
     return List.unmodifiable(
       (store.read('${kind}_$userId') as List? ?? []).map(

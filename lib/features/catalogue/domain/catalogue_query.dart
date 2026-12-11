@@ -7,7 +7,7 @@ class CatalogueQuery {
     this.country = '',
     this.city = '',
     this.category = '',
-    this.feed = 'For you',
+    this.feed = '',
     this.page = 0,
     this.date,
   });

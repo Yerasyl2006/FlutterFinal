@@ -12,12 +12,14 @@ void main() {
   });
   tearDown(() => h.dispose());
 
-  testWidgets('Unverified users see organizer verification', (tester) async {
+  testWidgets('Any signed-in user can access Create Event form directly', (
+    tester,
+  ) async {
     h.auth.user = Harness.student;
     await tester.pumpWidget(h.wrap(const CreateEventScreen()));
     await tester.pumpAndSettle();
-    expect(find.text('Request organizer verification'), findsOneWidget);
-    expect(find.text('Submit for review'), findsNothing);
+    expect(find.text('Submit for review'), findsOneWidget);
+    expect(find.text('Request organizer verification'), findsNothing);
   });
   testWidgets('Submit button is disabled while saving', (tester) async {
     h.events.busy = true;
