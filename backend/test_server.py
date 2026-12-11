@@ -83,8 +83,11 @@ class BackendTests(unittest.TestCase):
         self.assertEqual(self.call('DELETE', '/events/' + created['id'], token=self.organizer)[0], 204)
         self.assertEqual(self.call('GET', '/events/' + created['id'], token=self.organizer)[0], 404)
 
-    def test_unverified_user_cannot_create_or_delete(self):
-        self.assertEqual(self.call('POST', '/events', self.event(), self.student)[0], 403)
+    def test_signed_in_user_creates_pending_and_ownership_is_enforced(self):
+        self.assertEqual(self.call('POST', '/events', self.event(), '')[0], 401)
+        status, created = self.call('POST', '/events', self.event(), self.student)
+        self.assertEqual(status, 201)
+        self.assertEqual(created['status'], 'pending')
         self.assertEqual(self.call('DELETE', '/events/local-workshop', token=self.student)[0], 403)
 
     def test_verified_other_user_cannot_change_owner_event(self):

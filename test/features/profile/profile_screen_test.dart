@@ -41,8 +41,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Profile').last);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('SAVES'));
+      await tester.tap(find.byTooltip('Saved'));
       await tester.pumpAndSettle();
+      expect(find.text('Saved'), findsAtLeastNWidgets(1));
       await tester.tap(find.byTooltip('Settings'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Create').last);
@@ -54,6 +55,78 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Make yourself at home'), findsNothing);
       expect(find.text('Organizer save result'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+  testWidgets(
+    'ProfileSectionBar animates active label switch cleanly at iPhone 13 width',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(h.wrap(const ProfileScreen()));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Your corner'), findsNothing);
+      expect(find.text('My Events'), findsOneWidget);
+      expect(find.text('SAVES'), findsNothing);
+
+      final myEventsIconCenterX =
+          tester.getCenter(find.byTooltip('My Events')).dx;
+      final myEventsLabelCenterX = tester.getCenter(find.text('My Events')).dx;
+      expect((myEventsLabelCenterX - myEventsIconCenterX).abs(), lessThan(1.0));
+
+      await tester.tap(find.byTooltip('Saved'));
+      await tester.pumpAndSettle();
+      expect(find.text('Saved'), findsAtLeastNWidgets(1));
+      final savedIconCenterX = tester.getCenter(find.byTooltip('Saved')).dx;
+      final savedLabelCenterX = tester.getCenter(find.text('Saved').last).dx;
+      expect((savedLabelCenterX - savedIconCenterX).abs(), lessThan(1.0));
+
+      await tester.tap(find.byTooltip('Likes'));
+      await tester.pumpAndSettle();
+      expect(find.text('Likes'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('My Events'));
+      await tester.pumpAndSettle();
+
+      // Verify collapsing header shrinks avatar and keeps user name pinned.
+      final expandedAvatarSize =
+          tester.getSize(find.byType(CircleAvatar).first).width;
+      expect(expandedAvatarSize, greaterThanOrEqualTo(70));
+
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getSize(find.byType(CircleAvatar).first).width,
+        lessThanOrEqualTo(38),
+      );
+      expect(
+        tester.getTopLeft(find.text(Harness.organizer.name)).dy,
+        lessThan(80),
+      );
+
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, 400));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getSize(find.byType(CircleAvatar).first).width,
+        greaterThanOrEqualTo(70),
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+  testWidgets(
+    'AppShell renders glass bottom bar and all 4 tabs cleanly at iPhone 13 width',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(h.wrap(const AppShell()));
+      await tester.pumpAndSettle();
+      expect(find.byType(BackdropFilter), findsOneWidget);
+      for (final tab in ['Create', 'Reels', 'Profile', 'Explore']) {
+        await tester.tap(find.text(tab).last);
+        await tester.pumpAndSettle();
+      }
+      expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     },
   );

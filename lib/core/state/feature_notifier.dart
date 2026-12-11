@@ -7,8 +7,14 @@ class FeatureNotifier extends ChangeNotifier {
   ApiException? error;
   bool _disposed = false;
   int _generation = 0;
+  bool get isDisposed => _disposed;
   void emit() {
     if (!_disposed) notifyListeners();
+  }
+
+  void setError(ApiException? value) {
+    error = value;
+    emit();
   }
 
   Future<bool> run(Future<void> Function() operation) async {

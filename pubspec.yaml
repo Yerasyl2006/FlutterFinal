@@ -35,3 +35,4 @@ flutter:
         - asset: assets/fonts/Inter.ttf
   assets:
     - assets/media/
+    - assets/reels/videos/

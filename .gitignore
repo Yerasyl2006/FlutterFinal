@@ -64,3 +64,11 @@ backend/tools/
 backend/logs/
 env/live*.json
 __pycache__/
+
+# Local secrets and runtime data
+.env
+.env.local
+.env.*.local
+env/prod.json
+backend/.env
+backend/data/
