@@ -120,75 +120,107 @@ void main() {
 
       final barFinder = find.byType(ExploreFilterBar);
       final barRect = tester.getRect(barFinder);
-      final forYouBeforeDx = tester.getTopLeft(find.text('For you')).dx;
-      final popularBeforeDx = tester.getTopLeft(find.text('Popular')).dx;
-      final upcomingBeforeDx = tester.getTopLeft(find.text('Upcoming')).dx;
-      final nearbyBeforeDx = tester.getTopLeft(find.text('Nearby')).dx;
+      final initialDx = <String, double>{
+        for (final f in ExploreFilterBar.feeds)
+          f: tester.getTopLeft(find.text(f)).dx,
+      };
+      expect(initialDx['For you']!, lessThan(initialDx['Popular']!));
+      expect(initialDx['Popular']!, lessThan(initialDx['Upcoming']!));
+      expect(initialDx['Upcoming']!, lessThan(initialDx['Nearby']!));
 
-      await tester.tap(find.text('For you'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 120));
-      // Mid-animation: neighbors are actively sliding right.
+      // Verify no underline / bottom indicator exists inside ExploreFilterBar.
       expect(
-        tester.getTopLeft(find.text('Popular')).dx,
-        greaterThan(popularBeforeDx),
-      );
-      await tester.pumpAndSettle();
-
-      expect(h.catalogue.query.feed, 'For you');
-      final forYouAfterRect = tester.getRect(find.text('For you'));
-      expect((forYouAfterRect.left - forYouBeforeDx).abs(), lessThan(1.0));
-
-      final resetFinder = find.byTooltip('Reset filter');
-      expect(resetFinder, findsOneWidget);
-      expect(
-        tester.getTopLeft(resetFinder).dx,
-        greaterThanOrEqualTo(forYouAfterRect.right),
+        find.descendant(
+          of: barFinder,
+          matching: find.byWidgetPredicate(
+            (w) =>
+                w is AnimatedContainer &&
+                w.constraints?.maxHeight != null &&
+                w.constraints!.maxHeight <= 4,
+          ),
+        ),
+        findsNothing,
       );
 
-      for (final other in ['Popular', 'Upcoming', 'Nearby']) {
-        expect(
-          tester.getTopLeft(find.text(other)).dx,
-          greaterThanOrEqualTo(barRect.right),
+      // Avoid hitting the network on non-server feed changes.
+      h.catalogueRepo.failNext = const NoConnectionException();
+
+      for (final target in ExploreFilterBar.feeds) {
+        await tester.tap(find.text(target));
+        await tester.pump();
+        // Intermediate frame (~170ms): selected moves left (if not first),
+        // non-selected filters actively slide right and fade out.
+        await tester.pump(const Duration(milliseconds: 170));
+        if (target != 'For you') {
+          expect(
+            tester.getTopLeft(find.text(target)).dx,
+            lessThan(initialDx[target]!),
+          );
+        }
+        final firstOther = ExploreFilterBar.feeds.firstWhere(
+          (f) => f != target,
         );
+        expect(
+          tester.getTopLeft(find.text(firstOther)).dx,
+          greaterThan(initialDx[firstOther]!),
+        );
+
+        await tester.pumpAndSettle();
+        expect(h.catalogue.query.feed, target);
+
+        // Selected pill rests at the first (leftmost) slot; X sits to its right.
+        final selectedPill = find.byKey(ValueKey('explore-filter-$target'));
+        final selectedRect = tester.getRect(selectedPill);
+        expect((selectedRect.left - barRect.left).abs(), lessThan(1.0));
+
+        final resetFinder = find.byKey(const Key('explore-filter-reset'));
+        expect(resetFinder, findsOneWidget);
+        expect(
+          tester.getTopLeft(resetFinder).dx,
+          greaterThanOrEqualTo(selectedRect.right),
+        );
+
+        // All remaining pills moved completely outside visible viewport & faded out.
+        for (final other in ExploreFilterBar.feeds.where((f) => f != target)) {
+          final otherPill = find.byKey(ValueKey('explore-filter-$other'));
+          expect(
+            tester.getTopLeft(otherPill).dx,
+            greaterThanOrEqualTo(barRect.right),
+          );
+          final opacityWidget = tester.widget<Opacity>(
+            find
+                .descendant(of: otherPill, matching: find.byType(Opacity))
+                .first,
+          );
+          expect(opacityWidget.opacity, 0.0);
+        }
+
+        // Press X -> reverse animation restores every filter to exact original slot.
+        await tester.tap(resetFinder);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 180));
+        final returningPill = find.byKey(
+          ValueKey('explore-filter-$firstOther'),
+        );
+        expect(
+          tester.getTopLeft(returningPill).dx,
+          greaterThan(initialDx[firstOther]!),
+        );
+
+        await tester.pumpAndSettle();
+        expect(h.catalogue.query.feed, '');
+        expect(find.byKey(const Key('explore-filter-reset')), findsNothing);
+        for (final f in ExploreFilterBar.feeds) {
+          expect(
+            (tester.getTopLeft(find.text(f)).dx - initialDx[f]!).abs(),
+            lessThan(1.0),
+          );
+        }
       }
 
-      await tester.tap(resetFinder);
-      await tester.pumpAndSettle();
-      expect(h.catalogue.query.feed, '');
-      expect(find.byTooltip('Reset filter'), findsNothing);
-      expect(
-        (tester.getTopLeft(find.text('Popular')).dx - popularBeforeDx).abs(),
-        lessThan(1.0),
-      );
-      expect(
-        (tester.getTopLeft(find.text('Upcoming')).dx - upcomingBeforeDx).abs(),
-        lessThan(1.0),
-      );
-      expect(
-        (tester.getTopLeft(find.text('Nearby')).dx - nearbyBeforeDx).abs(),
-        lessThan(1.0),
-      );
-
-      await tester.tap(find.text('Popular'));
-      await tester.pumpAndSettle();
-      expect(h.catalogue.query.feed, 'Popular');
-      expect(find.byTooltip('Reset filter'), findsOneWidget);
-      expect(
-        (tester.getTopLeft(find.text('Popular')).dx - popularBeforeDx).abs(),
-        lessThan(1.0),
-      );
-      for (final other in ['For you', 'Upcoming', 'Nearby']) {
-        expect(
-          tester.getTopLeft(find.text(other)).dx,
-          greaterThanOrEqualTo(barRect.right),
-        );
-      }
-
-      await tester.tap(find.byTooltip('Reset filter'));
-      await tester.pumpAndSettle();
-      expect(h.catalogue.query.feed, '');
-      expect(find.byTooltip('Reset filter'), findsNothing);
+      // No repository failure was triggered because feed switching didn't reload API.
+      expect(h.catalogueRepo.failNext, isNotNull);
+      h.catalogueRepo.failNext = null;
       expect(tester.takeException(), isNull);
     },
   );

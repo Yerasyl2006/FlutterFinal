@@ -84,16 +84,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     activeFeed: vm.query.feed,
                     extraLabels: extraLabels,
                     onSelectFeed: (feed) {
-                      if (feed == 'Nearby' && vm.query.city.isEmpty) {
-                        _openLocationSheet();
-                      } else {
-                        context.read<CatalogueNotifier>().apply(
-                          vm.query.copyWith(
-                            feed: feed,
-                            clearDate: feed != 'Upcoming',
-                          ),
-                        );
-                      }
+                      context.read<CatalogueNotifier>().apply(
+                        vm.query.copyWith(
+                          feed: feed,
+                          clearDate: feed != 'Upcoming',
+                        ),
+                      );
                     },
                     onResetFeed:
                         () => context.read<CatalogueNotifier>().apply(

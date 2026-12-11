@@ -8,8 +8,14 @@ import '../data/local_reels_loader.dart';
 import 'reel_player.dart';
 
 class ReelsScreen extends StatefulWidget {
-  const ReelsScreen({super.key, required this.active});
+  const ReelsScreen({
+    super.key,
+    required this.active,
+    this.localReelsLoader = LocalReelsLoader.discover,
+  });
+
   final bool active;
+  final Future<List<CommunityItem>> Function() localReelsLoader;
 
   @override
   State<ReelsScreen> createState() => _ReelsScreenState();
@@ -27,8 +33,8 @@ class _ReelsScreenState extends State<ReelsScreen> {
   }
 
   Future<void> _loadLocalReels() async {
-    final discovered = await LocalReelsLoader.discover();
-    if (mounted && discovered.isNotEmpty) {
+    final discovered = await widget.localReelsLoader();
+    if (mounted) {
       setState(() => _localReels = discovered);
     }
   }
@@ -93,13 +99,13 @@ class _ReelsScreenState extends State<ReelsScreen> {
                         _events = false;
                         _index = 0;
                       });
-                    }),
+                    }, buttonKey: const Key('reels-tab-for-you')),
                     _tabChip('Events', _events, () {
                       setState(() {
                         _events = true;
                         _index = 0;
                       });
-                    }),
+                    }, buttonKey: const Key('reels-tab-events')),
                   ],
                 ),
               ),
@@ -110,25 +116,36 @@ class _ReelsScreenState extends State<ReelsScreen> {
     );
   }
 
-  Widget _tabChip(String title, bool selected, VoidCallback onTap) => InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(16),
-    child: AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-      decoration: BoxDecoration(
-        color:
-            selected
-                ? Colors.white.withValues(alpha: 0.18)
-                : Colors.transparent,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Text(
-        title,
-        style: TextStyle(
-          color: selected ? Colors.white : Colors.white60,
-          fontSize: 13,
-          fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+  Widget _tabChip(
+    String title,
+    bool selected,
+    VoidCallback onTap, {
+    required Key buttonKey,
+  }) => Semantics(
+    button: true,
+    selected: selected,
+    label: title,
+    child: InkWell(
+      key: buttonKey,
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+        decoration: BoxDecoration(
+          color:
+              selected
+                  ? Colors.white.withValues(alpha: 0.18)
+                  : Colors.transparent,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Text(
+          title,
+          style: TextStyle(
+            color: selected ? Colors.white : Colors.white60,
+            fontSize: 13,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+          ),
         ),
       ),
     ),

@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 
 class ExploreFilterBar extends StatefulWidget {
@@ -25,7 +26,10 @@ class ExploreFilterBar extends StatefulWidget {
 class _ExploreFilterBarState extends State<ExploreFilterBar>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
-  late final Animation<double> _curve;
+  late final Animation<double> _moveAnim;
+  late final Animation<double> _exitAnim;
+  late final Animation<double> _closeOpacity;
+  late final Animation<double> _closeScale;
   String _focusedFeed = '';
 
   bool get _hasActiveFeed => ExploreFilterBar.feeds.contains(widget.activeFeed);
@@ -36,14 +40,34 @@ class _ExploreFilterBarState extends State<ExploreFilterBar>
     _focusedFeed = _hasActiveFeed ? widget.activeFeed : '';
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 280),
+      duration: const Duration(milliseconds: 440),
       value: _hasActiveFeed ? 1.0 : 0.0,
     );
-    _curve = CurvedAnimation(
+    _moveAnim = CurvedAnimation(
       parent: _controller,
-      curve: Curves.easeOutCubic,
-      reverseCurve: Curves.easeInCubic,
+      curve: const Interval(0.0, 0.50, curve: Curves.easeOutCubic),
+      reverseCurve: const Interval(0.0, 0.55, curve: Curves.easeInOutCubic),
     );
+    _exitAnim = CurvedAnimation(
+      parent: _controller,
+      curve: const Interval(0.22, 0.92, curve: Curves.easeInCubic),
+      reverseCurve: const Interval(0.18, 0.88, curve: Curves.easeOutCubic),
+    );
+    _closeOpacity = CurvedAnimation(
+      parent: _controller,
+      curve: const Interval(0.46, 0.92, curve: Curves.easeOut),
+      reverseCurve: const Interval(0.50, 1.0, curve: Curves.easeIn),
+    );
+    _closeScale = CurvedAnimation(
+      parent: _controller,
+      curve: const Interval(0.48, 1.0, curve: Curves.easeOutBack),
+      reverseCurve: const Interval(0.50, 1.0, curve: Curves.easeIn),
+    );
+    _controller.addStatusListener((status) {
+      if (status == AnimationStatus.dismissed && !_hasActiveFeed && mounted) {
+        setState(() => _focusedFeed = '');
+      }
+    });
   }
 
   @override
@@ -52,13 +76,13 @@ class _ExploreFilterBarState extends State<ExploreFilterBar>
     if (widget.activeFeed != oldWidget.activeFeed) {
       if (_hasActiveFeed) {
         _focusedFeed = widget.activeFeed;
-        _controller.forward();
+        if (ExploreFilterBar.feeds.contains(oldWidget.activeFeed)) {
+          _controller.forward(from: 0.0);
+        } else {
+          _controller.forward();
+        }
       } else {
-        _controller.reverse().then((_) {
-          if (mounted && !_hasActiveFeed) {
-            setState(() => _focusedFeed = '');
-          }
-        });
+        _controller.reverse();
       }
     }
   }
@@ -69,221 +93,266 @@ class _ExploreFilterBarState extends State<ExploreFilterBar>
     super.dispose();
   }
 
+  double _measurePillWidth(
+    BuildContext context,
+    String label, {
+    bool extra = false,
+  }) {
+    final textScaler = MediaQuery.textScalerOf(context);
+    final painter = TextPainter(
+      text: TextSpan(
+        text: label,
+        style: const TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0,
+        ),
+      ),
+      maxLines: 1,
+      textDirection: TextDirection.ltr,
+      textScaler: textScaler,
+    )..layout();
+    // 14px horizontal padding each side + 4px tolerance for medium->bold shift;
+    // extra label pills include a close icon + gap.
+    return painter.width + (extra ? 46.0 : 32.0);
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final currentFocus = _hasActiveFeed ? widget.activeFeed : _focusedFeed;
+    final items = <({String label, bool isExtra})>[
+      for (final f in ExploreFilterBar.feeds) (label: f, isExtra: false),
+      for (final e in widget.extraLabels) (label: e, isExtra: true),
+    ];
+
+    const gap = 8.0;
+    const height = 38.0;
+    final widths = [
+      for (final item in items)
+        _measurePillWidth(context, item.label, extra: item.isExtra),
+    ];
+    final restX = <double>[];
+    var cursor = 0.0;
+    for (final w in widths) {
+      restX.add(cursor);
+      cursor += w + gap;
+    }
+    final totalRestWidth = restX.isEmpty ? 0.0 : (cursor - gap);
+    final focusedIndex =
+        currentFocus.isEmpty
+            ? -1
+            : items.indexWhere((i) => !i.isExtra && i.label == currentFocus);
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final viewportWidth = constraints.maxWidth;
+        final needsScaleDown = totalRestWidth > viewportWidth;
+        final stackWidth = needsScaleDown ? totalRestWidth : viewportWidth;
 
-        return ClipRect(
-          child: SizedBox(
-            width: viewportWidth,
-            child: AnimatedBuilder(
-              animation: _curve,
-              builder: (context, _) {
-                final t = _curve.value;
-                final hiddenOpacity = (1.0 - t * 1.15).clamp(0.0, 1.0);
-                final slideOutDx = viewportWidth * t;
+        final animatedStack = SizedBox(
+          width: stackWidth,
+          height: height,
+          child: AnimatedBuilder(
+            animation: _controller,
+            builder: (context, _) {
+              final moveT = _moveAnim.value;
+              final exitT = _exitAnim.value;
+              final exitOpacity = (1.0 - exitT * 1.15).clamp(0.0, 1.0);
+              final children = <Widget>[];
 
-                return SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  physics:
-                      _hasActiveFeed
-                          ? const NeverScrollableScrollPhysics()
-                          : null,
-                  child: Row(
-                    children: [
-                      for (final feed in ExploreFilterBar.feeds)
-                        _buildFeedSlot(
+              // Paint non-selected filters first so the selected filter stays on top.
+              for (var i = 0; i < items.length; i++) {
+                if (i == focusedIndex) continue;
+                final item = items[i];
+                final exitTarget = stackWidth + 24.0 + i * 18.0;
+                final left =
+                    focusedIndex >= 0
+                        ? (lerpDouble(restX[i], exitTarget, exitT) ?? restX[i])
+                        : restX[i];
+                final opacity = focusedIndex >= 0 ? exitOpacity : 1.0;
+
+                children.add(
+                  Positioned(
+                    key: ValueKey(
+                      item.isExtra
+                          ? 'explore-filter-extra-${item.label}'
+                          : 'explore-filter-${item.label}',
+                    ),
+                    left: left,
+                    top: 1,
+                    width: widths[i],
+                    height: 36,
+                    child: IgnorePointer(
+                      ignoring: focusedIndex >= 0,
+                      child: Opacity(
+                        opacity: opacity,
+                        child: _pill(
                           context,
-                          feed: feed,
-                          isFocused: currentFocus == feed,
-                          selectionProgress: currentFocus == feed ? t : 0.0,
-                          slideDx:
-                              currentFocus.isNotEmpty && currentFocus != feed
-                                  ? slideOutDx
-                                  : 0.0,
-                          opacity:
-                              currentFocus.isNotEmpty && currentFocus != feed
-                                  ? hiddenOpacity
-                                  : 1.0,
-                          ignorePointer:
-                              _hasActiveFeed && widget.activeFeed != feed,
+                          scheme: scheme,
+                          label: item.label,
+                          isExtra: item.isExtra,
+                          progress: 0.0,
+                          onTap:
+                              item.isExtra
+                                  ? widget.onClearExtra
+                                  : () => widget.onSelectFeed(item.label),
                         ),
-                      if (widget.extraLabels.isNotEmpty)
-                        _wrapSlideFade(
-                          slideDx: currentFocus.isNotEmpty ? slideOutDx : 0.0,
-                          opacity:
-                              currentFocus.isNotEmpty ? hiddenOpacity : 1.0,
-                          ignorePointer: _hasActiveFeed,
-                          child: Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: InkWell(
-                              onTap: widget.onClearExtra,
-                              borderRadius: BorderRadius.circular(18),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 8,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: scheme.primary.withValues(alpha: 0.12),
-                                  borderRadius: BorderRadius.circular(18),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      widget.extraLabels.join(' · '),
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w600,
-                                        color: scheme.primary,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Icon(
-                                      Icons.close_rounded,
-                                      size: 15,
-                                      color: scheme.primary,
-                                    ),
-                                  ],
+                      ),
+                    ),
+                  ),
+                );
+              }
+
+              if (focusedIndex >= 0) {
+                final selectedItem = items[focusedIndex];
+                final selectedWidth = widths[focusedIndex];
+                final selectedLeft =
+                    lerpDouble(restX[focusedIndex], 0.0, moveT) ?? 0.0;
+                final showReset =
+                    _hasActiveFeed && widget.activeFeed == selectedItem.label;
+
+                children.add(
+                  Positioned(
+                    key: ValueKey('explore-filter-${selectedItem.label}'),
+                    left: selectedLeft,
+                    top: 1,
+                    width: selectedWidth,
+                    height: 36,
+                    child: _pill(
+                      context,
+                      scheme: scheme,
+                      label: selectedItem.label,
+                      isExtra: false,
+                      progress: moveT,
+                      onTap:
+                          showReset
+                              ? widget.onResetFeed
+                              : () => widget.onSelectFeed(selectedItem.label),
+                    ),
+                  ),
+                );
+
+                children.add(
+                  Positioned(
+                    key: const Key('explore-filter-reset'),
+                    left: selectedLeft + selectedWidth + 8.0,
+                    top: 3,
+                    width: 32,
+                    height: 32,
+                    child: IgnorePointer(
+                      ignoring: !showReset,
+                      child: Opacity(
+                        opacity: _closeOpacity.value.clamp(0.0, 1.0),
+                        child: Transform.scale(
+                          scale: _closeScale.value.clamp(0.0, 1.2),
+                          child: Tooltip(
+                            message: 'Reset filter',
+                            child: Material(
+                              color: scheme.surfaceContainerHighest.withValues(
+                                alpha: 0.78,
+                              ),
+                              shape: const CircleBorder(),
+                              child: InkWell(
+                                customBorder: const CircleBorder(),
+                                onTap: showReset ? widget.onResetFeed : null,
+                                child: Center(
+                                  child: Icon(
+                                    Icons.close_rounded,
+                                    size: 17,
+                                    color: scheme.onSurface,
+                                  ),
                                 ),
                               ),
                             ),
                           ),
                         ),
-                    ],
+                      ),
+                    ),
                   ),
                 );
-              },
-            ),
+              }
+
+              return Stack(clipBehavior: Clip.none, children: children);
+            },
+          ),
+        );
+
+        return ClipRect(
+          child: SizedBox(
+            width: viewportWidth,
+            height: height,
+            child:
+                needsScaleDown
+                    ? FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: animatedStack,
+                    )
+                    : animatedStack,
           ),
         );
       },
     );
   }
 
-  Widget _buildFeedSlot(
+  Widget _pill(
     BuildContext context, {
-    required String feed,
-    required bool isFocused,
-    required double selectionProgress,
-    required double slideDx,
-    required double opacity,
-    required bool ignorePointer,
+    required ColorScheme scheme,
+    required String label,
+    required bool isExtra,
+    required double progress,
+    required VoidCallback? onTap,
   }) {
-    final scheme = Theme.of(context).colorScheme;
-    final bgColor = Color.lerp(
-      scheme.surfaceContainerHighest.withValues(alpha: 0.48),
-      scheme.primary,
-      selectionProgress,
-    );
-    final fgColor = Color.lerp(
-      scheme.onSurface,
-      Colors.white,
-      selectionProgress,
-    );
-    final showReset = _hasActiveFeed && widget.activeFeed == feed;
+    final bgColor =
+        isExtra
+            ? scheme.primary.withValues(alpha: 0.12)
+            : Color.lerp(
+              scheme.surfaceContainerHighest.withValues(alpha: 0.48),
+              scheme.primary,
+              progress,
+            );
+    final fgColor =
+        isExtra
+            ? scheme.primary
+            : Color.lerp(scheme.onSurface, Colors.white, progress);
 
-    return _wrapSlideFade(
-      slideDx: slideDx,
-      opacity: opacity,
-      ignorePointer: ignorePointer,
-      child: Padding(
-        padding: const EdgeInsets.only(right: 8),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              decoration: BoxDecoration(
-                color: bgColor,
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap:
-                      showReset
-                          ? widget.onResetFeed
-                          : () => widget.onSelectFeed(feed),
-                  borderRadius: BorderRadius.circular(18),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 8,
-                    ),
-                    child: Text(
-                      feed,
-                      maxLines: 1,
-                      softWrap: false,
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight:
-                            selectionProgress > 0.5
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                        color: fgColor,
-                      ),
-                    ),
+    return Container(
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(18),
+          child: Center(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  label,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight:
+                        isExtra || progress > 0.5
+                            ? FontWeight.w600
+                            : FontWeight.w500,
+                    color: fgColor,
                   ),
                 ),
-              ),
+                if (isExtra) ...[
+                  const SizedBox(width: 5),
+                  Icon(Icons.close_rounded, size: 14, color: scheme.primary),
+                ],
+              ],
             ),
-            if (isFocused)
-              ClipRect(
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  widthFactor: selectionProgress,
-                  child: Opacity(
-                    opacity: selectionProgress,
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 6),
-                      child: Tooltip(
-                        message: 'Reset filter',
-                        child: Material(
-                          color: scheme.surfaceContainerHighest.withValues(
-                            alpha: 0.72,
-                          ),
-                          shape: const CircleBorder(),
-                          child: InkWell(
-                            customBorder: const CircleBorder(),
-                            onTap: showReset ? widget.onResetFeed : null,
-                            child: SizedBox(
-                              width: 30,
-                              height: 30,
-                              child: Icon(
-                                Icons.close_rounded,
-                                size: 16,
-                                color: scheme.onSurface,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-          ],
+          ),
         ),
       ),
     );
   }
-
-  Widget _wrapSlideFade({
-    required double slideDx,
-    required double opacity,
-    required bool ignorePointer,
-    required Widget child,
-  }) => IgnorePointer(
-    ignoring: ignorePointer,
-    child: Transform.translate(
-      offset: Offset(slideDx, 0),
-      child: Opacity(opacity: opacity, child: child),
-    ),
-  );
 }

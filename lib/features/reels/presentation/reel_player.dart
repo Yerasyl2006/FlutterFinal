@@ -343,44 +343,49 @@ class _ReelPlayerState extends State<ReelPlayer> with WidgetsBindingObserver {
     );
   }
 
-  Widget _infoPill(BuildContext context, CommunityItem reel) => InkWell(
-    onTap: _openingInfo ? null : () => _openInfo(context),
-    borderRadius: BorderRadius.circular(20),
-    child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white24),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (_openingInfo)
-            const SizedBox(
-              width: 14,
-              height: 14,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
+  Widget _infoPill(BuildContext context, CommunityItem reel) => Semantics(
+    button: true,
+    label: reel.eventId != null ? 'Discover event' : 'Clip details',
+    child: InkWell(
+      key: Key('reel-info-${reel.id}'),
+      onTap: _openingInfo ? null : () => _openInfo(context),
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.16),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: Colors.white24),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_openingInfo)
+              const SizedBox(
+                width: 14,
+                height: 14,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Colors.white,
+                ),
+              )
+            else
+              const Icon(
+                Icons.info_outline_rounded,
                 color: Colors.white,
+                size: 15,
               ),
-            )
-          else
-            const Icon(
-              Icons.info_outline_rounded,
-              color: Colors.white,
-              size: 15,
+            const SizedBox(width: 6),
+            Text(
+              reel.eventId != null ? 'Discover event' : 'Clip details',
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
             ),
-          const SizedBox(width: 6),
-          Text(
-            reel.eventId != null ? 'Discover event' : 'Clip details',
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     ),
   );
@@ -397,6 +402,7 @@ class _ReelPlayerState extends State<ReelPlayer> with WidgetsBindingObserver {
     mainAxisSize: MainAxisSize.min,
     children: [
       _railAction(
+        buttonKey: Key('reel-like-${reel.id}'),
         icon: liked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
         label: '${reel.likes.length}',
         tooltip: liked ? 'Unlike' : 'Like',
@@ -417,6 +423,7 @@ class _ReelPlayerState extends State<ReelPlayer> with WidgetsBindingObserver {
                 },
       ),
       _railAction(
+        buttonKey: Key('reel-save-${reel.id}'),
         icon: saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
         label: saved ? 'Saved' : 'Save',
         tooltip: saved ? 'Remove save' : 'Save',
@@ -467,6 +474,7 @@ class _ReelPlayerState extends State<ReelPlayer> with WidgetsBindingObserver {
   );
 
   Widget _railAction({
+    Key? buttonKey,
     required IconData icon,
     required String label,
     required String tooltip,
@@ -480,6 +488,7 @@ class _ReelPlayerState extends State<ReelPlayer> with WidgetsBindingObserver {
       mainAxisSize: MainAxisSize.min,
       children: [
         IconButton(
+          key: buttonKey,
           tooltip: tooltip,
           visualDensity: VisualDensity.compact,
           onPressed: onTap,
