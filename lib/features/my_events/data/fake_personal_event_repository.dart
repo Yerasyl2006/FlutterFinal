@@ -50,38 +50,35 @@ class FakePersonalEventRepository implements PersonalEventRepository {
   }
 
   @override
-  Future<Event> save(
-    Event event,
-    AppUser user, {
-    required bool creating,
-  }) async {
+  Future<Event> create(Event event, AppUser user) async {
     _check();
     EventRules.authorize(event, user);
     if (EventRules.endTime(event.startAt, event.endAt) != null) {
       throw const ClientException('End time must be after start time.');
     }
     final items = _read();
-    final result =
-        creating
-            ? event.copyWith(
-              id: 'own-${(store.prefs.getInt('event_sequence') ?? 0) + 1}',
-              status: 'pending',
-            )
-            : event;
-    if (creating) {
-      await store.prefs.setInt(
-        'event_sequence',
-        (store.prefs.getInt('event_sequence') ?? 0) + 1,
-      );
-      items.add(result);
-    } else {
-      final index = items.indexWhere((e) => e.id == event.id);
-      if (index < 0) throw const NotFoundException();
-      EventRules.authorize(items[index], user);
-      items[index] = result;
-    }
+    final nextSequence = (store.prefs.getInt('event_sequence') ?? 0) + 1;
+    final result = event.copyWith(id: 'own-$nextSequence', status: 'pending');
+    await store.prefs.setInt('event_sequence', nextSequence);
+    items.add(result);
     await _write(items);
     return result;
+  }
+
+  @override
+  Future<Event> update(Event event, AppUser user) async {
+    _check();
+    EventRules.authorize(event, user);
+    if (EventRules.endTime(event.startAt, event.endAt) != null) {
+      throw const ClientException('End time must be after start time.');
+    }
+    final items = _read();
+    final index = items.indexWhere((e) => e.id == event.id);
+    if (index < 0) throw const NotFoundException();
+    EventRules.authorize(items[index], user);
+    items[index] = event;
+    await _write(items);
+    return event;
   }
 
   @override

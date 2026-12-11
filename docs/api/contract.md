@@ -1,47 +1,40 @@
-# Live API configuration and contract
+# Qadam Events REST API Contract
 
-## Catalogue
+## 1. Public Catalogue via Qadam Backend Proxy (Kindred Events API v1)
 
-Root: `https://app.ticketmaster.com/discovery/v2/`. Official reference: https://developer.ticketmaster.com/products-and-docs/apis/discovery-api/v2/ .
+Upstream provider: `https://www.kindredoo.com/api/v1` (proxied exclusively by the Qadam backend so `KINDRED_API_KEY` never enters Flutter or Postman).
 
-- `GET /events.json?apikey=вЂ¦&keyword=вЂ¦&city=вЂ¦&page=0&size=12&sort=relevance,desc`
-- `GET /events/{id}.json?apikey=вЂ¦`
-- Optional upcoming date: `startDateTime=YYYY-MM-DDTHH:mm:ssZ`.
+- `GET /api/catalogue/events` (`Authorization: Bearer <token>`)
+  - Query parameters: `q`, `country`, `city`, `category`, `from`, `to`, `page` (1-based), `limit` (1–100), `sort` (`start`, `-start`, `created_at`)
+  - Response `200`: `{ "data": [ ... ], "pagination": { "page": 1, "limit": 12, "total": 42, "total_pages": 4, "has_more": true }, "filters": { ... }, "attribution": "Powered by Kindred (https://www.kindredoo.com)" }`
+- `GET /api/catalogue/events/{id}` (`Authorization: Bearer <token>`) -> `200` `{ "data": { ... } }` or canonical event object
+- `GET /api/catalogue/categories` (`Authorization: Bearer <token>`) -> `200` `{ "data": [ { "slug": "...", "label": "...", "count": 10 } ] }`
+- `GET /api/catalogue/countries` (`Authorization: Bearer <token>`) -> `200` `{ "data": [ { "code": "GB", "name": "United Kingdom", "count": 25 } ] }`
+- Error mapping: missing backend `KINDRED_API_KEY` -> `503` (safe configuration message without secret); upstream `401/403` -> `502`; upstream `429` -> `429` preserving `Retry-After`; invalid Flutter session -> `401`.
 
-The parser reads `_embedded.events`, nested `_embedded.venues[].city/address/location`, `dates.start/end`, `classifications[].genre`, `images[].url`, `priceRanges[].min/currency` and the provider URL. Missing dates are tagged Date TBA. The service response is mapped into the internal Event, then cached per query/page with a timestamp. Only connection failures use the actual cache; malformed/server responses remain errors.
+## 2. Weather & Geocoding (Open-Meteo — No API Key)
 
-No API key was supplied, so no successful live response screenshots or coverage claims are included. Capture Postman evidence after providing a key. The accompanying collection is runnable configuration, not proof of execution.
+- Geocoding: `GET https://geocoding-api.open-meteo.com/v1/search?name=<city>&count=5&language=en&format=json`
+- Forecast (max 16 days): `GET https://api.open-meteo.com/v1/forecast?latitude=<lat>&longitude=<lon>&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&timezone=<iana_tz_or_auto>&forecast_days=16`
+- Policy: forecasts are matched against `daily.time` in the event's local timezone; events beyond the 16-day forecast window or in the past do not show current weather as an event forecast.
 
-## Independent collection/auth/community backend
+## 3. Course Backend (Auth, Personal Events CRUD, Saves, Registrations, Community)
 
-Configure a bare hostname in `BACKEND_API_HOST` and an optional path prefix (`/api` by default). HTTPS is enforced. The following contract is implemented by the local SQLite service in `backend/server.py`. See `backend/README.md` for loopback HTTP and temporary trusted HTTPS setup; no permanent hosting is claimed.
+Every protected endpoint requires `Authorization: Bearer <token>` issued by `/api/auth/login` or `/api/auth/register`. Users manage only their own `events`, `saves`, `registrations`, and session profile.
 
-| Method/path, after prefix | Request | Response |
-|---|---|---|
-| POST /auth/login | email, password | 200 or 201 `{token,user}` |
-| POST /auth/register | name, email, password | 201 `{token,user}` |
-| GET /me | Bearer session | 200 AppUser |
-| PUT /me | AppUser editable fields | 200 saved AppUser |
-| POST /verification-requests | `{}` | 201 request |
-| GET /events?ownerId=вЂ¦ | query | 200 array of Event |
-| GET /events/{id} | | 200 Event |
-| POST /events | Event without authoritative id | 201 saved Event, status pending |
-| PUT /events/{id} | edited Event | 200 saved Event |
-| DELETE /events/{id} | | 204 or 200 |
-| GET /saves, /likes?userId=вЂ¦ | | 200 array of Event |
-| POST /saves, /likes | Event snapshot | 201 saved representation |
-| DELETE /saves/{eventId}, /likes/{eventId} | | 204 or 200 |
-| GET /community?kind=вЂ¦&parentId=вЂ¦ | kind: post/reel/comment/message/follow/report | 200 array of CommunityItem |
-| POST /community | CommunityItem | 201 saved CommunityItem |
-| PUT /community/{id} | updated reactions | 200 saved CommunityItem |
-| GET /registrations?userId=вЂ¦ | | 200 array of Registration |
-| POST /registrations | eventId | 201 server-generated Registration |
-| POST /registrations/check-in | eventId, payload | 200/201 attended Registration |
+- `GET /api/health` -> `{ "status": "ok", "storage": "sqlite", "catalogueProvider": "kindred", "catalogueConfigured": true|false, ... }`
+- `POST /api/auth/register` (`{ name, email, password }`) -> `201 { token, user }` (new users start unverified)
+- `POST /api/auth/login` (`{ email, password }`) -> `200 { token, user }`
+- `POST /api/auth/logout` (`Authorization: Bearer <token>`) -> `204`
+- `GET /api/me`, `PUT /api/me` (`{ name, photo? }`) -> `200 user`
+- `GET /api/events` -> `200 Event[]` (active organizer's events)
+- `GET /api/events/{id}` -> `200 Event`
+- `POST /api/events` (`Event`) -> `201 Event` (`verified` organizer required; saved with `ownerId` and `status: "pending"`)
+- `PUT /api/events/{id}` -> `200 Event` (owner only)
+- `DELETE /api/events/{id}` -> `204` (owner only; verified missing on subsequent `GET`)
+- `GET /api/saves?kind=saves|likes`, `POST /api/saves`, `DELETE /api/saves/{eventId}?kind=...`
+- `GET /api/registrations`, `POST /api/registrations` (`{ eventId }`), `POST /api/registrations/checkin` (`{ payload, eventId }`)
+- `GET /api/community?kind=post|message&parentId=...`, `POST /api/community`, `POST /api/community/{id}/react`
+- `POST /api/media` (`multipart/form-data`, PNG/JPEG <= 2 MB) -> `201 { url }`
 
-Use 401 for expired/missing sessions, 403/422 for denied/invalid operations, 404 for gone records, 409 for duplicates/capacity conflicts and 5xx for server failures. Collection lists must filter by the authenticated owner rather than trusting arbitrary userId query parameters. Only verified owners may mutate their events; clients cannot self-verify, change owners, promote moderation state, register twice or confirm attendance twice. Enforce unique `(userId,eventId)` and atomic capacity/check-in on the server.
-
-Media: event `cover` can be an HTTPS URL from an upload service; a local imported path is only valid on its device. The adapter now uploads local images through authenticated `POST /media` with JSON `{base64: ...}` and receives `{id,url}`; PNG/JPEG/WebP up to 5 MB are supported. Configure `PUBLIC_BASE_URL` to the actual HTTPS origin. Reel `media` is an HTTPS video URL in live mode; fake mode uses a bundled asset.
-
-AppUser: `{id,name,email,verified,photo?}`. Event fields are documented by `Event.toJson()`, including nested venue, ownerId, price/currency, tags, status and archived. CommunityItem and Registration schemas are similarly round-trippable. All returned numbers may be integer or decimal JSON numbers.
-
-The service is runnable locally; `--seed-demo` explicitly creates disposable demo accounts and a workshop. Real operator/user provisioning and stable hosting are separate. It enforces auth/ownership and atomic registration/check-in through SQLite transactions and a process lock. `POST /auth/logout` revokes the server session and returns 204; the app always clears its local secure session on sign out. A CLI operator approves organizers and publishes pending events.
+Errors return `{ "error": "Human-readable message" }` with `400`, `401`, `403`, `404`, `409`, `422`, `429`, `502`, or `503`.

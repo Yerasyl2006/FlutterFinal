@@ -8,10 +8,13 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import platform
 import re
+import shutil
 import signal
 import subprocess
 import sys
+import tarfile
 import time
 from urllib.request import Request, urlopen
 
@@ -20,9 +23,19 @@ BACKEND = ROOT / 'backend'
 
 
 def download_tool():
-    require_windows = sys.platform == 'win32'
-    filename = 'cloudflared-windows-amd64.exe' if require_windows else 'cloudflared-linux-amd64'
-    target = BACKEND / 'tools' / filename
+    existing = shutil.which('cloudflared')
+    if existing:
+        return Path(existing)
+    if sys.platform == 'win32':
+        filename = 'cloudflared-windows-amd64.exe'
+    elif sys.platform == 'darwin':
+        arch = 'arm64' if platform.machine().lower() in ('arm64', 'aarch64') else 'amd64'
+        filename = f'cloudflared-darwin-{arch}.tgz'
+    else:
+        arch = 'arm64' if platform.machine().lower() in ('arm64', 'aarch64') else 'amd64'
+        filename = f'cloudflared-linux-{arch}'
+    target_name = 'cloudflared' if sys.platform == 'darwin' else filename
+    target = BACKEND / 'tools' / target_name
     if target.exists():
         return target
     target.parent.mkdir(exist_ok=True)
@@ -38,7 +51,18 @@ def download_tool():
         data = response.read()
     if hashlib.sha256(data).hexdigest() != digest.split(':', 1)[1]:
         raise RuntimeError('cloudflared checksum mismatch.')
-    target.write_bytes(data)
+    if filename.endswith('.tgz'):
+        archive = BACKEND / 'tools' / filename
+        archive.write_bytes(data)
+        with tarfile.open(archive, 'r:gz') as tar:
+            member = next(m for m in tar.getmembers() if m.name.endswith('cloudflared'))
+            extracted = tar.extractfile(member)
+            if extracted is None:
+                raise RuntimeError('Missing cloudflared binary in archive.')
+            target.write_bytes(extracted.read())
+        archive.unlink(missing_ok=True)
+    else:
+        target.write_bytes(data)
     target.chmod(0o755)
     print('Official cloudflared downloaded and SHA-256 verified.', flush=True)
     return target
@@ -47,9 +71,9 @@ def download_tool():
 def main():
     config = ROOT / 'env/prod.json'
     supplied = json.loads(config.read_text(encoding='utf-8')) if config.exists() else {}
-    key = os.environ.get('TICKETMASTER_API_KEY') or supplied.get('CATALOGUE_API_KEY', '')
+    key = os.environ.get('KINDRED_API_KEY', '').strip()
     if not key:
-        print('Ticketmaster key missing: backend/CRUD can be tested; public catalogue remains unconfigured.', flush=True)
+        print('KINDRED_API_KEY missing: backend/CRUD can be tested; Kindred catalogue proxy remains unconfigured.', flush=True)
     tool = download_tool()
     logs = BACKEND / 'logs'
     logs.mkdir(exist_ok=True)
@@ -72,10 +96,17 @@ def main():
                 time.sleep(.5)
             if url is None:
                 raise RuntimeError('No HTTPS URL received. See backend/logs/tunnel.log.')
-            env = dict(os.environ, TICKETMASTER_API_KEY=key, PUBLIC_BASE_URL=url)
+            env = dict(os.environ, PUBLIC_BASE_URL=url)
+            if key:
+                env['KINDRED_API_KEY'] = key
             server = subprocess.Popen([sys.executable, '-u', str(BACKEND/'server.py'), '--seed-demo'], stdout=server_log, stderr=server_log, env=env, **options)
             children.append(server)
-            live = dict(supplied, USE_FAKES=False, ENV_NAME='local-https-demo', CATALOGUE_API_HOST='app.ticketmaster.com', CATALOGUE_API_KEY=key, BACKEND_API_HOST=urlsplit_host(url), BACKEND_API_PATH='/api')
+            live = {
+                'USE_FAKES': False,
+                'ENV_NAME': 'local-https-demo',
+                'BACKEND_API_HOST': urlsplit_host(url),
+                'BACKEND_API_PATH': '/api',
+            }
             (ROOT/'env/live.local.json').write_text(json.dumps(live, indent=2), encoding='utf-8')
             deadline = time.monotonic() + 90
             last_error = None

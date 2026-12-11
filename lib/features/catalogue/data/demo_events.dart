@@ -1,55 +1,86 @@
 import '../domain/event.dart';
+import '../domain/kindred_category.dart';
+import '../domain/kindred_country.dart';
 import '../domain/venue.dart';
 
 abstract final class DemoEvents {
   static final all = List<Event>.unmodifiable(
-    List.generate(18, (index) {
-      const titles = [
-        'Build the next big thing',
-        'Design beyond the screen',
-        'AI & the future of work',
-        'Founders, coffee & ideas',
-        'Flutter community night',
-        'Creative code workshop',
+    List.generate(10, (i) {
+      final categories = [
+        ('hackathon', 'Hackathon'),
+        ('conference', 'Conference'),
+        ('workshop', 'Workshop'),
+        ('meetup', 'Meetup'),
+        ('festival', 'Festivals'),
       ];
-      const categories = [
-        'Hackathon',
-        'Conference',
-        'Lecture',
-        'Meetup',
-        'Meetup',
-        'Workshop',
+      final places = [
+        ('Almaty', 'KZ', 'Kazakhstan', 'Asia/Almaty', 'Smart.Point'),
+        ('Astana', 'KZ', 'Kazakhstan', 'Asia/Almaty', 'Astana Hub'),
+        ('Lagos', 'NG', 'Nigeria', 'Africa/Lagos', 'Eko Atlantic'),
+        ('Berlin', 'DE', 'Germany', 'Europe/Berlin', 'Factory Berlin'),
+        ('London', 'GB', 'United Kingdom', 'Europe/London', 'TechSpace'),
       ];
-      const topics = [
-        'Programming',
-        'Design',
-        'Technology',
-        'Business',
-        'Programming',
-        'Art',
-      ];
-      final start = DateTime.utc(2027, 2, 12 + index, 10);
+      final (slug, catLabel) = categories[i % categories.length];
+      final (city, country, countryName, tz, hall) = places[i % places.length];
+      final start = DateTime.now().toUtc().add(
+        Duration(days: i + 1, hours: 10),
+      );
       return Event(
-        id: 'demo-$index',
-        title: titles[index % 6],
+        id: 'demo-$i',
+        title:
+            [
+              'Build the next big thing',
+              'Design systems that scale',
+              'Open source, together',
+              'AI on campus',
+              'Founders coffee morning',
+              'Data visualization lab',
+              'Mobile craft workshop',
+              'Product stories live',
+              'Cloud architecture meetup',
+              'Community demo night',
+            ][i],
         description:
-            'Meet curious people, exchange ideas and take your next step. Join a hands-on community experience with inspiring speakers, practical sessions and time to connect. Bring your questions and leave with something you have built.',
-        category: categories[index % 6],
+            'A student-friendly session bringing makers, designers and builders together around real work.',
+        category: catLabel,
+        categorySlug: slug,
         startAt: start,
-        endAt: start.add(const Duration(hours: 4)),
+        endAt: start.add(const Duration(hours: 3)),
+        timezone: tz,
         venue: Venue(
-          name: index.isEven ? 'Smart.Point' : 'Community hub',
-          city: index.isEven ? 'Almaty' : 'Astana',
-          address: index.isEven ? 'Baizakov 280' : 'Mangilik El 55',
+          name: hall,
+          city: city,
+          country: country,
+          countryName: countryName,
+          address: 'Main Campus Avenue',
         ),
-        tags: [topics[index % 6], 'Community'],
-        capacity: 120,
-        price: index % 3 == 0 ? 0 : 3000,
-        ownerId: index < 2 ? 'organizer-1' : 'community-$index',
-        organizer: index < 2 ? 'Alex Morgan' : 'Qadam Community',
-        url: 'https://flutter.dev/events',
-        source: 'catalogue',
+        format: i % 4 == 0 ? 'Hybrid' : 'Offline',
+        price: i.isEven ? 0 : 2500,
+        priceText: i.isEven ? 'Free entry' : '2500 KZT',
+        capacity: 40 + i * 10,
+        ownerId: i < 2 ? 'organizer-1' : 'community-$i',
+        organizer: i < 2 ? 'Alex Morgan' : 'Qadam Chapter',
+        contactEmail: 'hello@qadam.demo',
+        url: 'https://www.kindredoo.com/events/demo-$i',
+        ticketUrl: 'https://www.kindredoo.com/events/demo-$i',
+        kindredUrl: 'https://www.kindredoo.com/events/demo-$i',
+        tags: [catLabel, countryName, if (i.isEven) 'Free'],
       );
     }),
   );
+
+  static const demoCategories = [
+    KindredCategory(slug: 'hackathon', label: 'Hackathon'),
+    KindredCategory(slug: 'conference', label: 'Conference'),
+    KindredCategory(slug: 'workshop', label: 'Workshop'),
+    KindredCategory(slug: 'meetup', label: 'Meetup'),
+    KindredCategory(slug: 'festival', label: 'Festivals'),
+  ];
+
+  static const demoCountries = [
+    KindredCountry(code: 'KZ', name: 'Kazakhstan'),
+    KindredCountry(code: 'NG', name: 'Nigeria'),
+    KindredCountry(code: 'DE', name: 'Germany'),
+    KindredCountry(code: 'GB', name: 'United Kingdom'),
+  ];
 }

@@ -10,7 +10,7 @@ import unittest
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from unittest.mock import patch
-from server import Backend, create_server
+from server import ApiError, Backend, create_server, kindred_request
 
 
 class BackendTests(unittest.TestCase):
@@ -184,6 +184,94 @@ class BackendTests(unittest.TestCase):
         with patch.dict(os.environ, {'PUBLIC_BASE_URL': 'https://example.test'}):
             self.assertEqual(self.call('POST', '/media', {'base64': base64.b64encode(b'<script>alert(1)</script>').decode()}, self.student)[0], 422)
             self.assertEqual(self.call('POST', '/media', {'base64': '%%%not-base64'}, self.student)[0], 422)
+
+    def test_health_cors_and_env_fallbacks(self):
+        req = Request(self.url + '/api/health', method='HEAD')
+        with urlopen(req, timeout=10) as res:
+            self.assertEqual(res.status, 200)
+            self.assertEqual(res.headers['Access-Control-Allow-Origin'], '*')
+        opt = Request(self.url + '/api/events', method='OPTIONS')
+        with urlopen(opt, timeout=10) as res:
+            self.assertEqual(res.status, 204)
+            self.assertIn('Authorization', res.headers['Access-Control-Allow-Headers'])
+        status, health = self.call('GET', '/health')
+        self.assertEqual(status, 200)
+        self.assertEqual(health['status'], 'ok')
+        self.assertEqual(health['storage'], 'sqlite')
+        image = b'\x89PNG\r\n\x1a\n' + b'env-fallback'
+        with patch.dict(os.environ, {'RENDER_EXTERNAL_URL': 'https://qadam.onrender.com'}, clear=False):
+            os.environ.pop('PUBLIC_BASE_URL', None)
+            status, uploaded = self.call('POST', '/media', {'base64': base64.b64encode(image).decode()}, self.student)
+            self.assertEqual(status, 201)
+            self.assertTrue(uploaded['url'].startswith('https://qadam.onrender.com/api/media/'))
+        with patch.dict(os.environ, {'KINDRED_API_KEY': 'kd_live_test_secret'}, clear=False):
+            status, health_with_key = self.call('GET', '/health')
+            self.assertEqual(status, 200)
+            self.assertTrue(health_with_key['catalogueConfigured'])
+
+    def test_kindred_proxy_requires_auth_forwards_queries_and_hides_secret(self):
+        self.assertEqual(self.call('GET', '/catalogue/events')[0], 401)
+        captured = []
+
+        def fake_catalogue_api(path, query=None):
+            captured.append((path, query))
+            if path == '/events':
+                return {
+                    'data': [{
+                        'id': 'kd-1',
+                        'title': 'FutureFest',
+                        'category': 'festival',
+                        'category_label': 'Festivals',
+                        'start': '2026-12-11T16:00:00+01:00',
+                        'end': '2026-12-12T20:00:00+01:00',
+                        'time_known': True,
+                        'timezone': 'Africa/Lagos',
+                        'venue': 'Eko Atlantic',
+                        'city': 'Lagos',
+                        'country': 'NG',
+                        'country_name': 'Nigeria',
+                        'summary': 'Music and tech.',
+                        'price': 'Free',
+                        'images': {'card': 'https://www.kindredoo.com/card.webp'},
+                        'kindred_url': 'https://www.kindredoo.com/events/kd-1',
+                        'ticket_url': 'https://tickets.example/kd-1',
+                    }],
+                    'pagination': {'page': 1, 'limit': 12, 'total': 1, 'total_pages': 1, 'has_more': False},
+                    'attribution': 'Powered by Kindred (https://www.kindredoo.com)',
+                }
+            if path == '/events/kd-1':
+                return {'data': {'id': 'kd-1', 'title': 'FutureFest', 'start': '2026-12-11T16:00:00+01:00'}}
+            if path == '/categories':
+                return {'data': [{'slug': 'festival', 'label': 'Festivals'}]}
+            if path == '/countries':
+                return {'data': [{'code': 'NG', 'name': 'Nigeria'}]}
+            raise ApiError(404, 'Not found')
+
+        self.backend.catalogue_api = fake_catalogue_api
+        status, events = self.call('GET', '/catalogue/events?country=NG&city=Lagos&category=festival&q=fest&page=1', token=self.student)
+        self.assertEqual(status, 200)
+        self.assertEqual(events['data'][0]['id'], 'kd-1')
+        self.assertEqual(captured[0], ('/events', {'country': 'NG', 'city': 'Lagos', 'category': 'festival', 'q': 'fest', 'page': '1'}))
+        status, detail = self.call('GET', '/catalogue/events/kd-1', token=self.student)
+        self.assertEqual(status, 200)
+        self.assertEqual(detail['data']['id'], 'kd-1')
+        self.assertEqual(self.call('GET', '/catalogue/categories', token=self.student)[0], 200)
+        self.assertEqual(self.call('GET', '/catalogue/countries', token=self.student)[0], 200)
+
+    def test_kindred_request_maps_missing_key_401_429_without_leaking_secret(self):
+        with patch.dict(os.environ, {'KINDRED_API_KEY': ''}, clear=False):
+            with self.assertRaises(ApiError) as ctx:
+                kindred_request('/events')
+            self.assertEqual(ctx.exception.status, 503)
+
+        secret = 'kd_live_super_secret_token_value'
+        for code, expected_status in [(401, 502), (429, 429), (404, 404), (500, 503)]:
+            with patch.dict(os.environ, {'KINDRED_API_KEY': secret}, clear=False):
+                with patch('server.urlopen', side_effect=HTTPError('https://www.kindredoo.com/api/v1/events', code, 'Err', {'Retry-After': '30'}, None)):
+                    with self.assertRaises(ApiError) as ctx:
+                        kindred_request('/events')
+                    self.assertEqual(ctx.exception.status, expected_status)
+                    self.assertNotIn(secret, ctx.exception.message)
 
 
 if __name__ == '__main__':

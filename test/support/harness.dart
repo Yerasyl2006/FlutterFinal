@@ -23,6 +23,8 @@ import 'package:qadam_events/features/registration/data/fake_registration_reposi
 import 'package:qadam_events/features/registration/domain/registration_repository.dart';
 import 'package:qadam_events/features/registration/presentation/registration_notifier.dart';
 import 'package:qadam_events/features/settings/presentation/settings_notifier.dart';
+import 'package:qadam_events/features/weather/data/fake_weather_repository.dart';
+import 'package:qadam_events/features/weather/domain/weather_repository.dart';
 
 class MemorySecureStore extends SecureStore {
   String? token;
@@ -59,6 +61,7 @@ class Harness {
   late FakeRegistrationRepository registrationRepo;
   late FakeFavoritesRepository favoritesRepo;
   final catalogueRepo = FakeCatalogueRepository()..delay = Duration.zero;
+  final weatherRepo = FakeWeatherRepository();
   late AuthNotifier auth;
   late CatalogueNotifier catalogue;
   late EventsNotifier events;
@@ -104,6 +107,7 @@ class Harness {
       Provider<CommunityRepository>.value(value: communityRepo),
       Provider<RegistrationRepository>.value(value: registrationRepo),
       Provider<FavoritesRepository>.value(value: favoritesRepo),
+      Provider<WeatherRepository>.value(value: weatherRepo),
     ],
     child:
         material

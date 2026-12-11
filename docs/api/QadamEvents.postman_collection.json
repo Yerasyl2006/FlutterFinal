@@ -2,372 +2,797 @@
   "info": {
     "name": "Qadam Events — live contract checks",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Runnable collection with actual status/body assertions. Fill a private Postman environment; do not export tokens/passwords/keys to Git. No saved response or screenshot is fabricated. Backend flow was separately verified from Flutter over HTTPS; run this in Postman and capture your own redacted evidence."
+    "description": "Complete contract collection covering Kindred Events (via Qadam backend proxy), Open-Meteo Weather & Geocoding, Auth, Organizer Event CRUD, Saves, Registrations/Check-in, and Community/Chat. KINDRED_API_KEY lives exclusively on the backend and must never be added to Postman. Import QadamEvents.postman_environment.example.json into a private Postman environment, run Login first to populate {{token}}, and never commit secrets or tokens."
   },
   "variable": [
-    {
-      "key": "catalogueHost",
-      "value": "app.ticketmaster.com"
-    },
-    {
-      "key": "catalogueKey",
-      "value": ""
-    },
-    {
-      "key": "backendHost",
-      "value": ""
-    },
-    {
-      "key": "backendPath",
-      "value": "/api"
-    },
-    {
-      "key": "token",
-      "value": ""
-    },
-    {
-      "key": "userId",
-      "value": ""
-    },
-    {
-      "key": "email",
-      "value": ""
-    },
-    {
-      "key": "password",
-      "value": ""
-    },
-    {
-      "key": "name",
-      "value": ""
-    },
-    {
-      "key": "eventId",
-      "value": ""
-    },
-    {
-      "key": "catalogueEventId",
-      "value": ""
-    }
+    { "key": "backendHost", "value": "" },
+    { "key": "backendPath", "value": "/api" },
+    { "key": "token", "value": "" },
+    { "key": "userId", "value": "" },
+    { "key": "email", "value": "" },
+    { "key": "password", "value": "" },
+    { "key": "name", "value": "Postman User" },
+    { "key": "eventId", "value": "" },
+    { "key": "catalogueEventId", "value": "" },
+    { "key": "registrationEventId", "value": "local-workshop" },
+    { "key": "registrationId", "value": "" },
+    { "key": "postId", "value": "" },
+    { "key": "weatherCity", "value": "London" },
+    { "key": "weatherLat", "value": "51.5074" },
+    { "key": "weatherLon", "value": "-0.1278" },
+    { "key": "weatherTimezone", "value": "Europe/London" }
   ],
   "item": [
     {
-      "name": "Catalogue search",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": "https://{{catalogueHost}}/discovery/v2/events.json?apikey={{catalogueKey}}&keyword=technology&page=0&size=12"
-      },
-      "response": [],
-      "event": [
+      "name": "1. Kindred Catalogue (via Qadam Backend Proxy)",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Catalogue returns 200\", () => pm.response.to.have.status(200));",
-              "if (pm.response.code === 200) { const j=pm.response.json(); const e=j._embedded && j._embedded.events; if(e && e.length) pm.environment.set(\"catalogueEventId\", e[0].id); }"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Catalogue detail",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": "https://{{catalogueHost}}/discovery/v2/events/{{catalogueEventId}}.json?apikey={{catalogueKey}}"
-      },
-      "response": []
-    },
-    {
-      "name": "Backend health",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": "https://{{backendHost}}{{backendPath}}/health"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Backend is healthy\",()=>{pm.response.to.have.status(200);pm.expect(pm.response.json().storage).to.eql(\"sqlite\");});"
-            ]
-          }
-        }
-      ],
-      "response": []
-    },
-    {
-      "name": "Login",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": "https://{{backendHost}}{{backendPath}}/auth/login",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      },
-      "response": [],
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Login returns 200\", () => pm.response.to.have.status(200));",
-              "if (pm.response.code === 200) { const j=pm.response.json(); pm.environment.set(\"token\", j.token); pm.environment.set(\"userId\", j.user.id); }"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Current user",
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "url": "https://{{backendHost}}{{backendPath}}/me"
-      },
-      "response": []
-    },
-    {
-      "name": "My events",
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "url": "https://{{backendHost}}{{backendPath}}/events?ownerId={{userId}}"
-      },
-      "response": []
-    },
-    {
-      "name": "One personal event",
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "url": "https://{{backendHost}}{{backendPath}}/events/{{eventId}}"
-      },
-      "response": []
-    },
-    {
-      "name": "Create event",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
+          "name": "Catalogue categories",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "https://{{backendHost}}{{backendPath}}/catalogue/categories"
           },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": "https://{{backendHost}}{{backendPath}}/events",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"id\": \"\",\n  \"title\": \"Postman Qadam workshop\",\n  \"description\": \"Real REST CRUD demonstration for the course.\",\n  \"category\": \"Workshop\",\n  \"startAt\": \"{{startAt}}\",\n  \"endAt\": \"{{endAt}}\",\n  \"venue\": {\n    \"name\": \"Campus workshop room\",\n    \"city\": \"Almaty\"\n  },\n  \"format\": \"Offline\",\n  \"price\": 0,\n  \"currency\": \"KZT\",\n  \"priceKnown\": true,\n  \"capacity\": 20,\n  \"cover\": null,\n  \"url\": null,\n  \"ownerId\": \"{{userId}}\",\n  \"organizer\": \"Demo organizer\",\n  \"contactEmail\": \"organizer@qadam.demo\",\n  \"tags\": [\n    \"Course demo\"\n  ],\n  \"status\": \"published\",\n  \"archived\": false,\n  \"source\": \"personal\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Categories returns 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Has data array', () => pm.expect(j.data).to.be.an('array'));"
+                ]
+              }
             }
-          }
-        }
-      },
-      "response": [],
-      "event": [
-        {
-          "listen": "prerequest",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "const start = new Date(Date.now() + 10*24*60*60*1000);",
-              "pm.environment.set(\"startAt\", start.toISOString());",
-              "pm.environment.set(\"endAt\", new Date(start.getTime()+2*60*60*1000).toISOString());"
-            ]
-          }
+          ],
+          "response": []
         },
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Created, pending moderation\", () => {pm.response.to.have.status(201); pm.expect(pm.response.json().status).to.eql(\"pending\");});",
-              "if(pm.response.code===201){const e=pm.response.json();pm.environment.set(\"eventId\",e.id);pm.environment.set(\"eventBody\",JSON.stringify(e));}"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Update event",
-      "request": {
-        "method": "PUT",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
+          "name": "Catalogue countries",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "https://{{backendHost}}{{backendPath}}/catalogue/countries"
           },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": "https://{{backendHost}}{{backendPath}}/events/{{eventId}}",
-        "body": {
-          "mode": "raw",
-          "raw": "{{eventBody}}",
-          "options": {
-            "raw": {
-              "language": "json"
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Countries returns 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Has data array', () => pm.expect(j.data).to.be.an('array'));"
+                ]
+              }
             }
-          }
-        }
-      },
-      "response": [],
-      "event": [
-        {
-          "listen": "prerequest",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "const e=JSON.parse(pm.environment.get(\"eventBody\"));e.title=\"Updated Postman workshop\";pm.environment.set(\"eventBody\",JSON.stringify(e));"
-            ]
-          }
+          ],
+          "response": []
         },
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Updated title\", () => {pm.response.to.have.status(200);pm.expect(pm.response.json().title).to.eql(\"Updated Postman workshop\");});"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Delete event",
-      "request": {
-        "method": "DELETE",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "url": "https://{{backendHost}}{{backendPath}}/events/{{eventId}}"
-      },
-      "response": [],
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Deleted\", () => pm.response.to.have.status(204));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Register",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
+          "name": "Catalogue search",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "https://{{backendHost}}{{backendPath}}/catalogue/events?q=tech&page=1&limit=12&sort=start"
           },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": "https://{{backendHost}}{{backendPath}}/registrations",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"eventId\": \"{{catalogueEventId}}\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Catalogue returns 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Has data and pagination', () => { pm.expect(j.data).to.be.an('array'); pm.expect(j).to.have.property('pagination'); });",
+                  "if (j.data && j.data.length) { pm.environment.set('catalogueEventId', j.data[0].id); }"
+                ]
+              }
             }
-          }
+          ],
+          "response": []
+        },
+        {
+          "name": "Catalogue detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "https://{{backendHost}}{{backendPath}}/catalogue/events/{{catalogueEventId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Catalogue detail returns 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "const item = j.data || j;",
+                  "pm.test('Has id and title', () => { pm.expect(item.id).to.be.a('string'); pm.expect(item.title).to.be.a('string'); });"
+                ]
+              }
+            }
+          ],
+          "response": []
         }
-      },
-      "response": []
+      ]
     },
     {
-      "name": "My registrations",
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "url": "https://{{backendHost}}{{backendPath}}/registrations?userId={{userId}}"
-      },
-      "response": []
+      "name": "2. Health & Authentication",
+      "item": [
+        {
+          "name": "Backend health",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "https://{{backendHost}}{{backendPath}}/health"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Backend is healthy', () => { pm.response.to.have.status(200); const j = pm.response.json(); pm.expect(j.status).to.eql('ok'); pm.expect(j.storage).to.eql('sqlite'); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Register user",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "https://{{backendHost}}{{backendPath}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{name}}\",\n  \"email\": \"{{registerEmail}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set('registerEmail', 'student_' + Date.now() + '@example.org');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Register returns 201 and unverified user', () => { pm.response.to.have.status(201); const j = pm.response.json(); pm.expect(j.token).to.be.a('string'); pm.expect(j.user.verified).to.eql(false); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "https://{{backendHost}}{{backendPath}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login returns 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) { const j = pm.response.json(); pm.environment.set('token', j.token); pm.environment.set('userId', j.user.id); }"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Current user",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "https://{{backendHost}}{{backendPath}}/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Me returns 200', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().id).to.eql(pm.environment.get('userId')); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Update profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "https://{{backendHost}}{{backendPath}}/me",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo organizer\",\n  \"photo\": null\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Update profile returns 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Unauthorized check (401)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer invalid-token" }],
+            "url": "https://{{backendHost}}{{backendPath}}/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Invalid bearer returns 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "https://{{backendHost}}{{backendPath}}/auth/logout",
+            "body": { "mode": "raw", "raw": "{}", "options": { "raw": { "language": "json" } } }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Logout returns 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
     },
     {
-      "name": "Community posts",
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "url": "https://{{backendHost}}{{backendPath}}/community?kind=post"
-      },
-      "response": []
+      "name": "3. Organizer Event CRUD",
+      "item": [
+        {
+          "name": "My events",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "https://{{backendHost}}{{backendPath}}/events?ownerId={{userId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('My events returns 200 array', () => { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Create event",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "https://{{backendHost}}{{backendPath}}/events",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"\",\n  \"title\": \"Postman Qadam workshop\",\n  \"description\": \"Real REST CRUD demonstration for the course.\",\n  \"category\": \"Workshop\",\n  \"startAt\": \"{{startAt}}\",\n  \"endAt\": \"{{endAt}}\",\n  \"venue\": {\n    \"name\": \"Campus workshop room\",\n    \"city\": \"Almaty\"\n  },\n  \"format\": \"Offline\",\n  \"price\": 0,\n  \"currency\": \"KZT\",\n  \"priceKnown\": true,\n  \"capacity\": 20,\n  \"cover\": null,\n  \"url\": null,\n  \"ownerId\": \"{{userId}}\",\n  \"organizer\": \"Demo organizer\",\n  \"contactEmail\": \"organizer@qadam.demo\",\n  \"tags\": [\"Course demo\"],\n  \"status\": \"published\",\n  \"archived\": false,\n  \"source\": \"personal\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const start = new Date(Date.now() + 10*24*60*60*1000);",
+                  "pm.environment.set('startAt', start.toISOString());",
+                  "pm.environment.set('endAt', new Date(start.getTime() + 2*60*60*1000).toISOString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Created 201, pending moderation', () => { pm.response.to.have.status(201); pm.expect(pm.response.json().status).to.eql('pending'); });",
+                  "if (pm.response.code === 201) { const e = pm.response.json(); pm.environment.set('eventId', e.id); pm.environment.set('eventBody', JSON.stringify(e)); }"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "One personal event",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "https://{{backendHost}}{{backendPath}}/events/{{eventId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Get by ID returns 200', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().id).to.eql(pm.environment.get('eventId')); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Update event",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "https://{{backendHost}}{{backendPath}}/events/{{eventId}}",
+            "body": { "mode": "raw", "raw": "{{eventBody}}", "options": { "raw": { "language": "json" } } }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const e = JSON.parse(pm.environment.get('eventBody')); e.title = 'Updated Postman workshop'; pm.environment.set('eventBody', JSON.stringify(e));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Update returns 200 with new title', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().title).to.eql('Updated Postman workshop'); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Delete event",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "https://{{backendHost}}{{backendPath}}/events/{{eventId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Delete returns 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Deleted event returns 404",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "https://{{backendHost}}{{backendPath}}/events/{{eventId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Deleted event returns 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
     },
     {
-      "name": "Chat messages",
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "url": "https://{{backendHost}}{{backendPath}}/community?kind=message&parentId={{catalogueEventId}}"
-      },
-      "response": []
+      "name": "4. Saves & Registrations",
+      "item": [
+        {
+          "name": "Save event",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "https://{{backendHost}}{{backendPath}}/saves",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{registrationEventId}}\",\n  \"title\": \"Qadam backend workshop\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Save returns 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "My saves",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "https://{{backendHost}}{{backendPath}}/saves?userId={{userId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Saves list returns 200 array', () => { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Unsave event",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "https://{{backendHost}}{{backendPath}}/saves/{{registrationEventId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Unsave returns 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Register for event",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "https://{{backendHost}}{{backendPath}}/registrations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"{{registrationEventId}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Register returns 201 or 409 if already registered', () => pm.expect([201, 409]).to.include(pm.response.code));",
+                  "if (pm.response.code === 201) { pm.environment.set('registrationId', pm.response.json().id); }"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "My registrations",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "https://{{backendHost}}{{backendPath}}/registrations?userId={{userId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Registrations returns 200 array', () => { pm.response.to.have.status(200); const a = pm.response.json(); pm.expect(a).to.be.an('array'); if (a.length) pm.environment.set('registrationId', a[0].id); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Check-in attendee",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "https://{{backendHost}}{{backendPath}}/registrations/check-in",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"{{registrationEventId}}\",\n  \"payload\": \"qadam:v1:{{registrationEventId}}:{{registrationId}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Check-in returns 200 or 409 if already attended', () => pm.expect([200, 409]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "5. Community & Event Chat",
+      "item": [
+        {
+          "name": "Create community post",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "https://{{backendHost}}{{backendPath}}/community",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": \"post\",\n  \"text\": \"Looking forward to our next meetup in Almaty!\",\n  \"eventId\": \"{{registrationEventId}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Post created 201', () => { pm.response.to.have.status(201); const j = pm.response.json(); pm.environment.set('postId', j.id); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Community posts",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "https://{{backendHost}}{{backendPath}}/community?kind=post"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Community posts returns 200 array', () => { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Like community post",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "https://{{backendHost}}{{backendPath}}/community/{{postId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"likes\": [\"{{userId}}\"],\n  \"saves\": []\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reaction updated 200', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().likes).to.include(pm.environment.get('userId')); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Send event chat message",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "https://{{backendHost}}{{backendPath}}/community",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": \"message\",\n  \"parentId\": \"{{registrationEventId}}\",\n  \"eventId\": \"{{registrationEventId}}\",\n  \"text\": \"Hello from Postman!\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Chat message returns 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Chat messages",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "https://{{backendHost}}{{backendPath}}/community?kind=message&parentId={{registrationEventId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Chat messages returns 200 array', () => { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "6. Open-Meteo Weather & Geocoding",
+      "item": [
+        {
+          "name": "Open-Meteo geocoding",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "https://geocoding-api.open-meteo.com/v1/search?name={{weatherCity}}&count=5&language=en&format=json"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Geocoding returns 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Has results array', () => pm.expect(j.results).to.be.an('array'));",
+                  "if (j.results && j.results.length) { pm.environment.set('weatherLat', j.results[0].latitude); pm.environment.set('weatherLon', j.results[0].longitude); if (j.results[0].timezone) { pm.environment.set('weatherTimezone', j.results[0].timezone); } }"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Open-Meteo forecast (16-day)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "https://api.open-meteo.com/v1/forecast?latitude={{weatherLat}}&longitude={{weatherLon}}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&timezone={{weatherTimezone}}&forecast_days=16"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Forecast returns 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Has current and daily blocks', () => { pm.expect(j).to.have.property('current'); pm.expect(j).to.have.property('daily'); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
     }
   ]
 }

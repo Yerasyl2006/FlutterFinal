@@ -1,5 +1,3 @@
-import 'dart:convert';
-import 'package:crypto/crypto.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/env.dart';
@@ -20,16 +18,16 @@ class HttpAuthRepository implements AuthRepository {
       return AppUser.fromJson(value as Map<String, dynamic>);
     } on TypeError catch (error) {
       throw BadResponseException('User field: $error');
+    } on FormatException catch (error) {
+      throw BadResponseException('User format: $error');
     }
   }
 
-  String _fingerprint(String token) =>
-      sha256.convert(utf8.encode(token)).toString();
   Future<void> _cache(AppUser user) async {
-    final token = await secure.read();
-    if (token != null) {
+    final fingerprint = await secure.tokenFingerprint();
+    if (fingerprint != null) {
       await store.write('live_identity', {
-        'fingerprint': _fingerprint(token),
+        'fingerprint': fingerprint,
         'user': user.toJson(),
       });
     }
@@ -37,8 +35,8 @@ class HttpAuthRepository implements AuthRepository {
 
   @override
   Future<AppUser?> restore() async {
-    final token = await secure.read();
-    if (token == null) return null;
+    final fingerprint = await secure.tokenFingerprint();
+    if (fingerprint == null) return null;
     try {
       final user = _parse(await api.send('GET', '$_path/me'));
       await _cache(user);
@@ -50,7 +48,7 @@ class HttpAuthRepository implements AuthRepository {
       final cached = store.read('live_identity');
       // A cached profile may only accompany the exact session that cached it.
       if (cached is Map<String, dynamic> &&
-          cached['fingerprint'] == _fingerprint(token)) {
+          cached['fingerprint'] == fingerprint) {
         return _parse(cached['user']);
       }
       rethrow;
@@ -63,13 +61,8 @@ class HttpAuthRepository implements AuthRepository {
       '$_path/auth/$route',
       body: body,
     );
-    if (response is! Map<String, dynamic> ||
-        response['token'] is! String ||
-        (response['token'] as String).isEmpty) {
-      throw const BadResponseException('Auth response: missing token.');
-    }
-    final user = _parse(response['user']);
-    await secure.write(response['token'] as String);
+    await secure.saveFromAuthResponse(response);
+    final user = _parse((response as Map<String, dynamic>)['user']);
     await _cache(user);
     return user;
   }

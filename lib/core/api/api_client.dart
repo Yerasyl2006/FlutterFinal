@@ -7,6 +7,8 @@ import 'package:http/http.dart' as http;
 import '../storage/secure_store.dart';
 import 'api_exception.dart';
 
+http.Client createHttpClient() => http.Client();
+
 class ApiClient {
   ApiClient(
     this.client, {
@@ -56,10 +58,24 @@ class ApiClient {
         throw const UnauthorizedException();
       }
       if (status == 404) throw const NotFoundException();
-      if (status >= 500) throw ServerException(status);
+      if (status == 429) {
+        final retryAfter = int.tryParse(response.headers['retry-after'] ?? '');
+        final detail = _errorDetail(response.body);
+        throw RateLimitException(
+          detail ??
+              (retryAfter != null
+                  ? 'Too many requests. Retry in ${retryAfter}s.'
+                  : 'Too many requests. Please wait and retry.'),
+          retryAfterSeconds: retryAfter,
+        );
+      }
+      if (status >= 500) {
+        throw ServerException(status, _errorDetail(response.body));
+      }
       if (status >= 400) {
         throw ClientException(
-          'Request rejected ($status). Check your input.',
+          _errorDetail(response.body) ??
+              'Request rejected ($status). Check your input.',
           status: status,
         );
       }
@@ -87,5 +103,19 @@ class ApiClient {
         );
       }
     }
+  }
+
+  String? _errorDetail(String rawBody) {
+    if (rawBody.isEmpty) return null;
+    try {
+      final decoded = jsonDecode(rawBody);
+      if (decoded is Map<String, dynamic> && decoded['error'] is String) {
+        final message = (decoded['error'] as String).trim();
+        return message.isEmpty ? null : message;
+      }
+    } on FormatException {
+      return null;
+    }
+    return null;
   }
 }

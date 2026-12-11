@@ -45,6 +45,7 @@ app.*.map.json
 /android/app/release
 
 # Local API and Android signing secrets
+.env
 env/prod.json
 android/key.properties
 *.jks

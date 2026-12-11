@@ -20,14 +20,23 @@ final class NotFoundException extends ApiException {
     : super('This item is no longer available. Go back to the list.');
 }
 
+final class RateLimitException extends ApiException {
+  const RateLimitException(super.message, {this.retryAfterSeconds});
+  final int? retryAfterSeconds;
+}
+
 final class ClientException extends ApiException {
   const ClientException(super.message, {this.status = 400});
   final int status;
 }
 
 final class ServerException extends ApiException {
-  const ServerException(this.status)
-    : super('The server is unavailable ($status). Please retry.');
+  const ServerException(this.status, [String? detail])
+    : super(
+        detail != null && detail != ''
+            ? '$detail ($status)'
+            : 'The server is unavailable ($status). Please retry.',
+      );
   final int status;
 }
 

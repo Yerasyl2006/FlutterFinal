@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: qadam-events-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/health
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: QADAM_DB_PATH
+        value: /data/qadam.sqlite3
+      - key: QADAM_SEED_DEMO
+        value: "false"
+      - key: KINDRED_BASE_URL
+        value: https://www.kindredoo.com/api/v1
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: KINDRED_API_KEY
+        sync: false
+    disk:
+      name: qadam-sqlite-data
+      mountPath: /data
+      sizeGB: 1

@@ -34,6 +34,8 @@ class _ScannerScreenState extends State<ScannerScreen>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // Keep Flutter 3.29 compatibility (valuesOf added in 3.35).
+    // ignore: deprecated_member_use
     _visible = TickerMode.of(context);
     if (!_visible && _ready) unawaited(_stopCamera());
   }
@@ -222,9 +224,17 @@ class _ScannerScreenState extends State<ScannerScreen>
           decoration: const InputDecoration(labelText: 'Or enter QR payload'),
         ),
         const SizedBox(height: 12),
-        OutlinedButton(
+        OutlinedButton.icon(
           onPressed: _processing ? null : () => _check(_manual.text.trim()),
-          child: Text(_processing ? 'Checking…' : 'Validate ticket'),
+          icon:
+              _processing
+                  ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                  : const Icon(Icons.verified_outlined),
+          label: Text(_processing ? 'Checking…' : 'Validate ticket'),
         ),
         if (_feedback != null)
           Padding(

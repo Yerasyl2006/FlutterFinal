@@ -13,9 +13,15 @@ class Event {
     this.price = 0,
     this.currency = 'KZT',
     this.priceKnown = true,
+    this.priceText,
     this.capacity,
     this.cover,
     this.url,
+    this.ticketUrl,
+    this.kindredUrl,
+    this.timezone,
+    this.categorySlug,
+    this.timeKnown = true,
     this.ownerId = '',
     this.organizer = 'Qadam community',
     this.contactEmail = '',
@@ -38,19 +44,26 @@ class Event {
   final Venue venue;
   final double price;
   final String currency;
-  final bool priceKnown;
+  final bool priceKnown, timeKnown, archived;
   final int? capacity;
-  final String? cover, url;
+  final String? cover,
+      url,
+      ticketUrl,
+      kindredUrl,
+      timezone,
+      priceText,
+      categorySlug;
   final List<String> tags;
-  final bool archived;
+
   bool get upcoming => startAt.isAfter(DateTime.now());
   bool get published => status == 'published' && !archived;
-  String get priceLabel =>
-      !priceKnown
-          ? 'See event pricing'
-          : price == 0
-          ? 'Free entry'
-          : '${price.toStringAsFixed(0)} $currency';
+  String get priceLabel {
+    final text = priceText;
+    if (text != null && text.isNotEmpty) return text;
+    if (!priceKnown) return 'See event pricing';
+    return price == 0 ? 'Free entry' : '${price.toStringAsFixed(0)} $currency';
+  }
+
   Event copyWith({
     String? id,
     String? title,
@@ -61,9 +74,15 @@ class Event {
     Venue? venue,
     String? format,
     double? price,
+    String? priceText,
     int? capacity,
     String? cover,
     String? url,
+    String? ticketUrl,
+    String? kindredUrl,
+    String? timezone,
+    String? categorySlug,
+    bool? timeKnown,
     List<String>? tags,
     bool? archived,
     String? status,
@@ -79,9 +98,15 @@ class Event {
     price: price ?? this.price,
     currency: currency,
     priceKnown: priceKnown,
+    priceText: priceText ?? this.priceText,
     capacity: capacity ?? this.capacity,
     cover: cover ?? this.cover,
     url: url ?? this.url,
+    ticketUrl: ticketUrl ?? this.ticketUrl,
+    kindredUrl: kindredUrl ?? this.kindredUrl,
+    timezone: timezone ?? this.timezone,
+    categorySlug: categorySlug ?? this.categorySlug,
+    timeKnown: timeKnown ?? this.timeKnown,
     tags: List.unmodifiable(tags ?? this.tags),
     archived: archived ?? this.archived,
     status: status ?? this.status,
@@ -90,6 +115,7 @@ class Event {
     contactEmail: contactEmail,
     source: source,
   );
+
   factory Event.fromJson(Map<String, dynamic> j) => Event(
     id: j['id'] as String,
     title: j['title'] as String,
@@ -102,9 +128,15 @@ class Event {
     price: (j['price'] as num?)?.toDouble() ?? 0,
     currency: j['currency'] as String? ?? 'KZT',
     priceKnown: j['priceKnown'] as bool? ?? true,
+    priceText: j['priceText'] as String?,
     capacity: (j['capacity'] as num?)?.toInt(),
     cover: j['cover'] as String?,
     url: j['url'] as String?,
+    ticketUrl: j['ticketUrl'] as String?,
+    kindredUrl: j['kindredUrl'] as String?,
+    timezone: j['timezone'] as String?,
+    categorySlug: j['categorySlug'] as String?,
+    timeKnown: j['timeKnown'] as bool? ?? true,
     ownerId: j['ownerId'] as String? ?? '',
     organizer: j['organizer'] as String? ?? 'Organizer',
     contactEmail: j['contactEmail'] as String? ?? '',
@@ -113,21 +145,28 @@ class Event {
     archived: j['archived'] as bool? ?? false,
     source: j['source'] as String? ?? 'personal',
   );
+
   Map<String, dynamic> toJson() => {
     'id': id,
     'title': title,
     'description': description,
     'category': category,
+    'categorySlug': categorySlug,
     'startAt': startAt.toUtc().toIso8601String(),
     'endAt': endAt.toUtc().toIso8601String(),
+    'timeKnown': timeKnown,
+    'timezone': timezone,
     'venue': venue.toJson(),
     'format': format,
     'price': price,
     'currency': currency,
     'priceKnown': priceKnown,
+    'priceText': priceText,
     'capacity': capacity,
     'cover': cover,
     'url': url,
+    'ticketUrl': ticketUrl,
+    'kindredUrl': kindredUrl,
     'ownerId': ownerId,
     'organizer': organizer,
     'contactEmail': contactEmail,

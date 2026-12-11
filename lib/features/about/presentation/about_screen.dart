@@ -74,9 +74,13 @@ class _AboutScreenState extends State<AboutScreen> {
             '${Env.name} · ${Env.useFakes ? 'offline demo repositories' : 'live HTTPS repositories'}',
           ),
         ),
+        const ListTile(
+          title: Text('Catalogue source'),
+          subtitle: Text('Kindred Events (via Qadam backend)'),
+        ),
         ListTile(
-          title: const Text('Catalogue API host'),
-          subtitle: Text(Env.catalogueHost),
+          title: const Text('Weather API host'),
+          subtitle: Text(Env.weatherHost),
         ),
         ListTile(
           title: const Text('Collection API host'),

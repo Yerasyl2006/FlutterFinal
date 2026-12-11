@@ -16,6 +16,7 @@ void main() {
   setUp(() async {
     h = Harness();
     await h.init();
+    await h.secure.write('session-token');
     documents = await Directory.systemTemp.createTemp('qadam-cache-test-');
   });
   tearDown(() async {
@@ -34,41 +35,44 @@ void main() {
     }
     await documents.delete();
   });
-  Map<String, dynamic> fixture(String title) => {
-    '_embedded': {
-      'events': [
-        {
-          'id': 'cache-event',
-          'name': title,
-          'dates': {
-            'start': {'dateTime': '2027-02-12T10:00:00Z'},
-          },
-          '_embedded': {
-            'venues': [
-              {
-                'name': 'Hall',
-                'city': {'name': 'London'},
-              },
-            ],
-          },
-        },
-      ],
-    },
-    'page': {'number': 0, 'totalPages': 1},
+
+  Map<String, dynamic> fixture(String title) => <String, dynamic>{
+    'data': [
+      <String, dynamic>{
+        'id': 'kd-cache-1',
+        'title': title,
+        'category': 'conference',
+        'category_label': 'Conference',
+        'start': '2027-02-12T10:00:00Z',
+        'timezone': 'Europe/London',
+        'venue': 'Hall',
+        'city': 'London',
+        'country': 'GB',
+        'country_name': 'United Kingdom',
+        'summary': 'A Kindred event.',
+      },
+    ],
+    'pagination': {'page': 1, 'limit': 12, 'total': 1, 'has_more': false},
+    'attribution': 'Powered by Kindred (https://www.kindredoo.com)',
   };
+
   HttpCatalogueRepository repo(
     Future<http.Response> Function(http.Request) response,
   ) {
     final client = MockClient((request) async {
       expect(request.url.scheme, 'https');
-      expect(request.url.queryParameters['apikey'], 'unit-test-only');
+      expect(request.headers['Authorization'], 'Bearer session-token');
       return response(request);
     });
     final store = JsonStore(h.store.prefs, directory: () async => documents);
     return HttpCatalogueRepository(
-      ApiClient(client, host: 'example.com', store: h.secure),
+      ApiClient(
+        client,
+        host: 'backend.example.test',
+        store: h.secure,
+        protected: true,
+      ),
       store,
-      apiKey: 'unit-test-only',
     );
   }
 
@@ -84,6 +88,7 @@ void main() {
       );
       final online = await updated.search(const CatalogueQuery());
       expect(online.savedAt.isUtc, isTrue);
+      expect(online.attribution, contains('Kindred'));
       final restarted = repo(
         (_) async => throw const SocketException('offline'),
       );
@@ -93,6 +98,7 @@ void main() {
       expect(fallback.savedAt.isAtSameMomentAs(online.savedAt), isTrue);
     },
   );
+
   test(
     'Offline without any file cache stays a genuine connection error',
     () async {
@@ -103,8 +109,9 @@ void main() {
       );
     },
   );
+
   test(
-    'A server failure does not silently replace the response with cached data',
+    'Server, auth, and rate-limit failures do not silently serve cached data',
     () async {
       await repo(
         (_) async => http.Response(jsonEncode(fixture('Valid')), 200),
@@ -115,15 +122,27 @@ void main() {
         ).search(const CatalogueQuery()),
         throwsA(isA<ServerException>()),
       );
+      await expectLater(
+        repo(
+          (_) async => http.Response('{}', 401),
+        ).search(const CatalogueQuery()),
+        throwsA(isA<UnauthorizedException>()),
+      );
+      await expectLater(
+        repo(
+          (_) async => http.Response('', 429, headers: {'retry-after': '15'}),
+        ).search(const CatalogueQuery()),
+        throwsA(isA<RateLimitException>()),
+      );
     },
   );
+
   test(
     'Malformed nested JSON is reported as a bad response instead of stale success',
     () async {
       final bad = fixture('Valid');
-      final events =
-          (bad['_embedded'] as Map<String, dynamic>)['events'] as List;
-      (events.first as Map<String, dynamic>)['name'] = 5;
+      final events = bad['data'] as List;
+      (events.first as Map<String, dynamic>)['title'] = 5;
       await expectLater(
         repo(
           (_) async => http.Response(jsonEncode(bad), 200),
@@ -132,4 +151,17 @@ void main() {
       );
     },
   );
+
+  test('Catalogue detail maps malformed JSON and 404 properly', () async {
+    await expectLater(
+      repo(
+        (_) async => http.Response('{"data":{"id":1}}', 200),
+      ).getById('kd-1'),
+      throwsA(isA<BadResponseException>()),
+    );
+    await expectLater(
+      repo((_) async => http.Response('{}', 404)).getById('missing'),
+      throwsA(isA<NotFoundException>()),
+    );
+  });
 }

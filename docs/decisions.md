@@ -4,8 +4,8 @@ These implementation choices require acceptance by the named team member and par
 
 1. Provider + ChangeNotifier make state changes visible and testable; reject a global mutable singleton. Responsible: Tasbolat Yerassyl.
 2. A single HTTPS client handles statuses/timeouts; reject per-screen HTTP calls. Responsible: Tasbolat Yerassyl.
-3. Public catalogue calls omit Bearer credentials; reject one shared auth policy for both hosts. Responsible: Tasbolat Yerassyl.
-4. Ticketmaster is a provisional nested catalogue with official search/paging; reject a static catalogue in live mode and verify locale coverage before acceptance. Responsible: Tasbolat Yerassyl.
+3. Open-Meteo calls (`geocoding-api.open-meteo.com`, `api.open-meteo.com`) omit Bearer credentials; Qadam backend proxies Kindred Events (`kindredoo.com/api/v1`) behind user authentication so `KINDRED_API_KEY` stays server-only. Responsible: Tasbolat Yerassyl.
+4. Kindred Events (`kindredoo.com/api/v1`) is the primary public catalogue proxied by the Qadam backend, enriched with Open-Meteo weather forecasts strictly capped to the 16-day forecast horizon. Responsible: Tasbolat Yerassyl.
 5. Fakes persist device records and explicitly label demo behavior; reject local writes masquerading as server confirmation. Responsible: Abiev Bekarys.
 6. Secure storage holds sessions; preferences hold lightweight settings; reject token storage in plain preferences. Responsible: Abiev Bekarys.
 7. Imported photos and cache use documents storage; reject temporary file paths for permanent UI data. Responsible: Abiev Bekarys.

@@ -7,32 +7,23 @@ import '../domain/catalogue_query.dart';
 import '../domain/catalogue_repository.dart';
 import '../domain/event.dart';
 import '../domain/event_page.dart';
-import 'ticketmaster_mapper.dart';
+import '../domain/kindred_category.dart';
+import '../domain/kindred_country.dart';
+import 'kindred_mapper.dart';
 
 class HttpCatalogueRepository implements CatalogueRepository {
-  HttpCatalogueRepository(
-    this.api,
-    this.store, {
-    this.apiKey = Env.catalogueKey,
-  });
-  final String apiKey;
+  HttpCatalogueRepository(this.api, this.store);
   final ApiClient api;
   final JsonStore store;
+
+  String get _base => '${Env.backendPath}/catalogue';
+
   @override
   Future<EventPage> search(CatalogueQuery query) async {
-    if (apiKey.isEmpty) {
-      throw const ConfigurationException(
-        'Supply CATALOGUE_API_KEY to load live events. Demo mode works offline.',
-      );
-    }
     final key = 'catalogue_${query.cacheKey}_${query.page}';
     try {
       final json =
-          await api.send(
-                'GET',
-                '/discovery/v2/events.json',
-                query: {...query.parameters(), 'apikey': apiKey},
-              )
+          await api.send('GET', '$_base/events', query: query.parameters())
               as Map<String, dynamic>;
       final page = _parse(json);
       await store.cache(key, {
@@ -48,10 +39,15 @@ class HttpCatalogueRepository implements CatalogueRepository {
         parsed.items,
         hasMore: parsed.hasMore,
         stale: true,
+        attribution: parsed.attribution,
         savedAt: DateTime.parse(cached['savedAt'] as String),
       );
     } on TypeError catch (error) {
-      developer.log('Catalogue response field', error: error, name: 'api');
+      developer.log(
+        'Kindred catalogue response field',
+        error: error,
+        name: 'api',
+      );
       throw BadResponseException('Catalogue field: $error');
     } on FormatException catch (error) {
       throw BadResponseException('Catalogue date: $error');
@@ -59,17 +55,23 @@ class HttpCatalogueRepository implements CatalogueRepository {
   }
 
   EventPage _parse(Map<String, dynamic> json) {
-    final embedded = json['_embedded'] as Map<String, dynamic>? ?? {};
+    final rawItems = json['data'] as List?;
+    if (rawItems == null) {
+      throw const BadResponseException(
+        'Catalogue response: missing data array.',
+      );
+    }
     final items =
-        (embedded['events'] as List? ?? [])
-            .map((e) => TicketmasterMapper.parse(e as Map<String, dynamic>))
+        rawItems
+            .map((e) => KindredMapper.parseEvent(e as Map<String, dynamic>))
             .toList();
-    final page = json['page'] as Map<String, dynamic>? ?? {};
+    final pagination = json['pagination'] as Map<String, dynamic>? ?? {};
     return EventPage(
       List.unmodifiable(items),
-      hasMore:
-          ((page['number'] as num?)?.toInt() ?? 0) + 1 <
-          ((page['totalPages'] as num?)?.toInt() ?? 0),
+      hasMore: pagination['has_more'] as bool? ?? false,
+      attribution:
+          json['attribution'] as String? ??
+          'Powered by Kindred (https://www.kindredoo.com)',
       savedAt: DateTime.now().toUtc(),
     );
   }
@@ -77,16 +79,37 @@ class HttpCatalogueRepository implements CatalogueRepository {
   @override
   Future<Event> getById(String id) async {
     try {
-      return TicketmasterMapper.parse(
-        await api.send(
-              'GET',
-              '/discovery/v2/events/$id.json',
-              query: {'apikey': apiKey},
-            )
-            as Map<String, dynamic>,
-      );
+      final json =
+          await api.send('GET', '$_base/events/$id') as Map<String, dynamic>;
+      final raw =
+          json['data'] is Map<String, dynamic>
+              ? json['data'] as Map<String, dynamic>
+              : json;
+      return KindredMapper.parseEvent(raw);
     } on TypeError catch (error) {
       throw BadResponseException('Event detail field: $error');
+    } on FormatException catch (error) {
+      throw BadResponseException('Event detail date: $error');
+    }
+  }
+
+  @override
+  Future<List<KindredCategory>> categories() async {
+    try {
+      final json = await api.send('GET', '$_base/categories');
+      return KindredMapper.parseCategories(json);
+    } on TypeError catch (error) {
+      throw BadResponseException('Categories field: $error');
+    }
+  }
+
+  @override
+  Future<List<KindredCountry>> countries() async {
+    try {
+      final json = await api.send('GET', '$_base/countries');
+      return KindredMapper.parseCountries(json);
+    } on TypeError catch (error) {
+      throw BadResponseException('Countries field: $error');
     }
   }
 }

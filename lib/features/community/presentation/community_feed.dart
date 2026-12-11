@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../../core/navigation/routes.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/event_card.dart';
 import '../../../core/widgets/ui_actions.dart';
-import '../../catalogue/domain/catalogue_repository.dart';
 import 'community_notifier.dart';
 import 'comments_screen.dart';
 
@@ -65,9 +65,10 @@ class CommunityFeed extends StatelessWidget {
                             TextButton.icon(
                               onPressed: () async {
                                 try {
-                                  final event = await context
-                                      .read<CatalogueRepository>()
-                                      .getById(post.eventId ?? '');
+                                  final event = await resolveEventById(
+                                    context,
+                                    post.eventId ?? '',
+                                  );
                                   if (context.mounted) {
                                     openEvent(context, event);
                                   }
@@ -114,6 +115,9 @@ class CommunityFeed extends StatelessWidget {
                                     () => Navigator.push(
                                       context,
                                       MaterialPageRoute<void>(
+                                        settings: const RouteSettings(
+                                          name: Routes.comments,
+                                        ),
                                         builder:
                                             (_) => CommentsScreen(
                                               parentId: post.id,

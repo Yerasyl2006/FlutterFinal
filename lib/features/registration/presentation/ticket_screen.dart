@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import '../../../core/navigation/routes.dart';
 import '../../../core/widgets/event_card.dart';
 import '../../../core/widgets/ui_actions.dart';
 import '../../catalogue/domain/event.dart';
@@ -63,6 +64,7 @@ class TicketScreen extends StatelessWidget {
                         () => Navigator.push(
                           context,
                           MaterialPageRoute<void>(
+                            settings: const RouteSettings(name: Routes.chat),
                             builder: (_) => ChatScreen(event: event),
                           ),
                         ),
