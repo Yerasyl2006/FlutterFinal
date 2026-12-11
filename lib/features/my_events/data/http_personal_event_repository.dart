@@ -34,21 +34,19 @@ class HttpPersonalEventRepository implements PersonalEventRepository {
   Future<Event> getById(String id) async =>
       _parse(await api.send('GET', '$_path/$id'));
   @override
-  Future<Event> save(
-    Event event,
-    AppUser user, {
-    required bool creating,
-  }) async {
+  Future<Event> create(Event event, AppUser user) async {
     EventRules.authorize(event, user);
     final body = event.toJson();
     body['cover'] = await LiveMedia.upload(api, event.cover);
-    return _parse(
-      await api.send(
-        creating ? 'POST' : 'PUT',
-        creating ? _path : '$_path/${event.id}',
-        body: body,
-      ),
-    );
+    return _parse(await api.send('POST', _path, body: body));
+  }
+
+  @override
+  Future<Event> update(Event event, AppUser user) async {
+    EventRules.authorize(event, user);
+    final body = event.toJson();
+    body['cover'] = await LiveMedia.upload(api, event.cover);
+    return _parse(await api.send('PUT', '$_path/${event.id}', body: body));
   }
 
   @override

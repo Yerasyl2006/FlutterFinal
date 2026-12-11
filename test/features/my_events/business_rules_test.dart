@@ -46,23 +46,18 @@ void main() {
     ),
   );
   test('New submissions retain owner and enter moderation', () async {
-    final saved = await h.eventRepo.save(
+    final saved = await h.eventRepo.create(
       DemoEvents.all.first,
       Harness.organizer,
-      creating: true,
     );
     expect(saved.ownerId, Harness.organizer.id);
     expect(saved.status, 'pending');
   });
   test('Archive retains the record and restores correctly', () async {
     final event = (await h.eventRepo.getAll(Harness.organizer.id)).first;
-    await h.eventRepo.save(
-      event.copyWith(archived: true),
-      Harness.organizer,
-      creating: false,
-    );
+    await h.eventRepo.update(event.copyWith(archived: true), Harness.organizer);
     expect((await h.eventRepo.getById(event.id)).archived, isTrue);
-    await h.eventRepo.save(event, Harness.organizer, creating: false);
+    await h.eventRepo.update(event, Harness.organizer);
     expect((await h.eventRepo.getById(event.id)).archived, isFalse);
   });
   test('Delete removes backend record', () async {
@@ -75,10 +70,9 @@ void main() {
     );
   });
   test('Fake collection survives repository recreation', () async {
-    final event = await h.eventRepo.save(
+    final event = await h.eventRepo.create(
       DemoEvents.all.first,
       Harness.organizer,
-      creating: true,
     );
     expect(
       (await FakePersonalEventRepository(h.store).getById(event.id)).id,
@@ -191,12 +185,13 @@ void main() {
   });
   test('Search is server-shaped and fake filter deterministic', () async {
     final a = await h.catalogueRepo.search(
-      const CatalogueQuery(keyword: 'Design'),
+      const CatalogueQuery(keyword: 'Founders'),
     );
     final b = await h.catalogueRepo.search(
-      const CatalogueQuery(keyword: 'Design'),
+      const CatalogueQuery(keyword: 'Founders'),
     );
+    expect(a.items, isNotEmpty);
     expect(a.items.map((e) => e.id), b.items.map((e) => e.id));
-    expect(a.items.every((e) => e.title.contains('Design')), isTrue);
+    expect(a.items.every((e) => e.title.contains('Founders')), isTrue);
   });
 }

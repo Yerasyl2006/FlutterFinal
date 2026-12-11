@@ -20,18 +20,42 @@ void main() {
     protected: protected,
     timeout: timeout ?? const Duration(seconds: 10),
   );
-  for (final status in [401, 404, 422, 500, 503]) {
+  for (final status in [401, 404, 422, 429, 500, 503]) {
     test('HTTP $status maps to the correct exception', () async {
-      final api = client(MockClient((_) async => http.Response('{}', status)));
+      final api = client(
+        MockClient(
+          (_) async => http.Response(
+            '{"error":"Rate limited"}',
+            status,
+            headers: status == 429 ? {'retry-after': '45'} : const {},
+          ),
+        ),
+      );
       final type = switch (status) {
         401 => isA<UnauthorizedException>(),
         404 => isA<NotFoundException>(),
         422 => isA<ClientException>(),
+        429 => isA<RateLimitException>(),
         _ => isA<ServerException>(),
       };
       await expectLater(api.send('GET', '/events'), throwsA(type));
     });
   }
+  test('429 parses Retry-After header when body lacks error message', () async {
+    final api = client(
+      MockClient(
+        (_) async => http.Response('', 429, headers: {'retry-after': '30'}),
+      ),
+    );
+    await expectLater(
+      api.send('GET', '/events'),
+      throwsA(
+        isA<RateLimitException>()
+            .having((e) => e.retryAfterSeconds, 'retryAfterSeconds', 30)
+            .having((e) => e.message, 'message', contains('30s')),
+      ),
+    );
+  });
   test('Socket exception maps to offline', () async {
     final api = client(
       MockClient((_) async => throw const SocketException('offline')),
@@ -122,6 +146,7 @@ void main() {
       const NoConnectionException(),
       const UnauthorizedException(),
       const NotFoundException(),
+      const RateLimitException('Too many requests', retryAfterSeconds: 30),
       const ClientException('Invalid title'),
       const ServerException(503),
       const BadResponseException('field'),

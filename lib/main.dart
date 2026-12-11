@@ -1,53 +1,50 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'core/api/api_client.dart';
 import 'core/env.dart';
-import 'core/navigation/app_shell.dart';
 import 'core/storage/json_store.dart';
 import 'core/storage/secure_store.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/data/fake_auth_repository.dart';
 import 'features/auth/data/http_auth_repository.dart';
+import 'features/auth/presentation/auth_gate.dart';
 import 'features/auth/presentation/auth_notifier.dart';
-import 'features/auth/presentation/login_screen.dart';
 import 'features/catalogue/data/fake_catalogue_repository.dart';
 import 'features/catalogue/data/http_catalogue_repository.dart';
 import 'features/catalogue/domain/catalogue_repository.dart';
-import 'features/catalogue/presentation/catalogue_notifier.dart';
 import 'features/community/data/fake_community_repository.dart';
 import 'features/community/data/http_community_repository.dart';
 import 'features/community/domain/community_repository.dart';
-import 'features/community/presentation/community_notifier.dart';
 import 'features/favorites/data/fake_favorites_repository.dart';
 import 'features/favorites/data/http_favorites_repository.dart';
 import 'features/favorites/domain/favorites_repository.dart';
-import 'features/favorites/presentation/favorites_notifier.dart';
 import 'features/my_events/data/fake_personal_event_repository.dart';
 import 'features/my_events/data/http_personal_event_repository.dart';
 import 'features/my_events/domain/personal_event_repository.dart';
-import 'features/my_events/presentation/events_notifier.dart';
 import 'features/registration/data/fake_registration_repository.dart';
 import 'features/registration/data/http_registration_repository.dart';
 import 'features/registration/domain/registration_repository.dart';
-import 'features/registration/presentation/registration_notifier.dart';
 import 'features/settings/presentation/settings_notifier.dart';
+import 'features/weather/data/fake_weather_repository.dart';
+import 'features/weather/data/http_weather_repository.dart';
+import 'features/weather/domain/weather_repository.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
   final store = JsonStore(prefs);
   final secure = SecureStore();
-  final client = http.Client();
+  final client = createHttpClient();
   late final AuthNotifier auth;
-  final publicCatalogue = ApiClient(
+  final geocodingApi = ApiClient(
     client,
-    host: Env.catalogueHost,
+    host: Env.geocodingHost,
     store: secure,
   );
+  final weatherApi = ApiClient(client, host: Env.weatherHost, store: secure);
   final publicBackend = ApiClient(client, host: Env.backendHost, store: secure);
   final protectedBackend = ApiClient(
     client,
@@ -66,7 +63,11 @@ Future<void> main() async {
   final catalogue =
       Env.useFakes
           ? FakeCatalogueRepository()
-          : HttpCatalogueRepository(publicCatalogue, store);
+          : HttpCatalogueRepository(protectedBackend, store);
+  final weather =
+      Env.useFakes
+          ? FakeWeatherRepository()
+          : HttpWeatherRepository(geocodingApi, weatherApi, store);
   final events =
       Env.useFakes
           ? FakePersonalEventRepository(store)
@@ -93,6 +94,7 @@ Future<void> main() async {
         Provider<CommunityRepository>.value(value: community),
         Provider<RegistrationRepository>.value(value: registrations),
         Provider<FavoritesRepository>.value(value: favorites),
+        Provider<WeatherRepository>.value(value: weather),
       ],
       child: const QadamApp(),
     ),
@@ -114,73 +116,6 @@ class QadamApp extends StatelessWidget {
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       supportedLocales: const [Locale('en')],
       home: const AuthGate(),
-    );
-  }
-}
-
-class AuthGate extends StatelessWidget {
-  const AuthGate({super.key});
-  @override
-  Widget build(BuildContext context) {
-    final auth = context.watch<AuthNotifier>();
-    if (!auth.resolved) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
-    }
-    final user = auth.user;
-    if (user == null) return const LoginScreen();
-    return SessionScope(key: ValueKey(user.id), child: const AppShell());
-  }
-}
-
-class SessionScope extends StatefulWidget {
-  const SessionScope({super.key, required this.child});
-  final Widget child;
-  @override
-  State<SessionScope> createState() => _SessionScopeState();
-}
-
-class _SessionScopeState extends State<SessionScope> {
-  @override
-  Widget build(BuildContext context) {
-    final user = context.watch<AuthNotifier>().user;
-    if (user == null) return const SizedBox.shrink();
-    return MultiProvider(
-      providers: [
-        ChangeNotifierProvider(
-          create:
-              (context) => CatalogueNotifier(
-                context.read<CatalogueRepository>(),
-                defaultCategory: context.read<SettingsNotifier>().category,
-              )..load(),
-        ),
-        ChangeNotifierProvider(
-          create:
-              (context) =>
-                  EventsNotifier(context.read<PersonalEventRepository>(), user)
-                    ..load(),
-        ),
-        ChangeNotifierProvider(
-          create:
-              (context) => FavoritesNotifier(
-                context.read<FavoritesRepository>(),
-                user.id,
-              )..load(),
-        ),
-        ChangeNotifierProvider(
-          create:
-              (context) => RegistrationNotifier(
-                context.read<RegistrationRepository>(),
-                user,
-              )..load(),
-        ),
-        ChangeNotifierProvider(
-          create:
-              (context) =>
-                  CommunityNotifier(context.read<CommunityRepository>(), user)
-                    ..load(),
-        ),
-      ],
-      child: widget.child,
     );
   }
 }

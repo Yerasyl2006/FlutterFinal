@@ -200,6 +200,7 @@ class CreateEventState extends State<CreateEventScreen> {
     bool required = false,
     int lines = 1,
     TextInputType? keyboard,
+    TextInputAction? textInputAction,
     String? Function(String?)? validator,
   }) => Padding(
     padding: const EdgeInsets.only(bottom: 16),
@@ -208,7 +209,8 @@ class CreateEventState extends State<CreateEventScreen> {
       maxLines: lines,
       keyboardType: keyboard,
       textInputAction:
-          lines > 1 ? TextInputAction.newline : TextInputAction.next,
+          textInputAction ??
+          (lines > 1 ? TextInputAction.newline : TextInputAction.next),
       onTapOutside: (_) => FocusScope.of(context).unfocus(),
       decoration: InputDecoration(labelText: label),
       validator:
@@ -262,7 +264,7 @@ class CreateEventState extends State<CreateEventScreen> {
                     const SizedBox(height: 28),
                     _information(),
                     _schedule(),
-                    _registration(),
+                    _registration(vm),
                     const SizedBox(height: 16),
                     const Text(
                       'New events are submitted for moderation. Your organizer identity and existing moderation status are preserved when editing.',
@@ -367,6 +369,8 @@ class CreateEventState extends State<CreateEventScreen> {
       _field('title', 'Event title', required: true),
       _field('description', 'Tell the story', required: true, lines: 4),
       DropdownButtonFormField<String>(
+        // Keep Flutter 3.29 compatibility (initialValue added in 3.33).
+        // ignore: deprecated_member_use
         value:
             [
                   'Hackathon',
@@ -399,6 +403,8 @@ class CreateEventState extends State<CreateEventScreen> {
       const SizedBox(height: 16),
       _field('tags', 'Topics, separated by commas'),
       DropdownButtonFormField<String>(
+        // Keep Flutter 3.29 compatibility (initialValue added in 3.33).
+        // ignore: deprecated_member_use
         value: _format,
         decoration: const InputDecoration(labelText: 'Event format'),
         items: [
@@ -476,7 +482,7 @@ class CreateEventState extends State<CreateEventScreen> {
       ),
     ],
   );
-  Widget _registration() => Column(
+  Widget _registration(EventsNotifier vm) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       _field(
@@ -505,6 +511,7 @@ class CreateEventState extends State<CreateEventScreen> {
         'email',
         'Organizer contact email',
         keyboard: TextInputType.emailAddress,
+        textInputAction: TextInputAction.done,
         validator:
             (s) =>
                 s == null ||
@@ -514,7 +521,7 @@ class CreateEventState extends State<CreateEventScreen> {
                     : 'Enter a valid email address.',
       ),
       Text(
-        'Organizer: ${context.read<EventsNotifier>().user.name}',
+        'Organizer: ${vm.user.name}',
         style: const TextStyle(fontWeight: FontWeight.w700),
       ),
     ],
@@ -541,7 +548,7 @@ class CreateEventState extends State<CreateEventScreen> {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 24),
-          FilledButton(
+          FilledButton.icon(
             onPressed:
                 context.watch<AuthNotifier>().busy
                     ? null
@@ -560,7 +567,19 @@ class CreateEventState extends State<CreateEventScreen> {
                         }
                       }
                     },
-            child: const Text('Request organizer verification'),
+            icon:
+                context.watch<AuthNotifier>().busy
+                    ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                    : const Icon(Icons.verified_outlined),
+            label: Text(
+              context.watch<AuthNotifier>().busy
+                  ? 'Submitting…'
+                  : 'Request organizer verification',
+            ),
           ),
         ],
       ),

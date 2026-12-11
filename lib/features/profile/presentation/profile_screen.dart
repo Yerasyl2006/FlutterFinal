@@ -2,11 +2,11 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../../core/navigation/routes.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/event_card.dart';
 import '../../../core/widgets/ui_actions.dart';
 import '../../auth/presentation/auth_notifier.dart';
-import '../../catalogue/domain/catalogue_repository.dart';
 import '../../catalogue/domain/event.dart';
 import '../../create_event/presentation/create_event_screen.dart';
 import '../../favorites/presentation/favorites_notifier.dart';
@@ -14,6 +14,7 @@ import '../../my_events/presentation/events_notifier.dart';
 import '../../registration/presentation/registration_notifier.dart';
 import '../../registration/presentation/ticket_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
+import 'saved_count.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -48,6 +49,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                 () => Navigator.push(
                   context,
                   MaterialPageRoute<void>(
+                    settings: const RouteSettings(name: Routes.settings),
                     builder: (_) => const SettingsScreen(),
                   ),
                 ),
@@ -114,6 +116,9 @@ class ProfileScreenState extends State<ProfileScreen> {
                         () => Navigator.push(
                           context,
                           MaterialPageRoute<void>(
+                            settings: const RouteSettings(
+                              name: Routes.settings,
+                            ),
                             builder: (_) => const SettingsScreen(),
                           ),
                         ),
@@ -175,6 +180,9 @@ class ProfileScreenState extends State<ProfileScreen> {
                             Navigator.push(
                               context,
                               MaterialPageRoute<void>(
+                                settings: const RouteSettings(
+                                  name: Routes.settings,
+                                ),
                                 builder: (_) => const SettingsScreen(),
                               ),
                             );
@@ -223,13 +231,12 @@ class ProfileScreenState extends State<ProfileScreen> {
                         events.items
                             .where((e) => e.id == ticket.eventId)
                             .firstOrNull ??
-                        await context.read<CatalogueRepository>().getById(
-                          ticket.eventId,
-                        );
+                        await resolveEventById(context, ticket.eventId);
                     if (context.mounted) {
                       await Navigator.push(
                         context,
                         MaterialPageRoute<void>(
+                          settings: const RouteSettings(name: Routes.ticket),
                           builder:
                               (_) => TicketScreen(
                                 event: event,
@@ -311,6 +318,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                     final saved = await Navigator.push<Event>(
                       context,
                       MaterialPageRoute(
+                        settings: const RouteSettings(name: Routes.edit),
                         builder: (_) => CreateEventScreen(event: event),
                       ),
                     );
@@ -323,7 +331,7 @@ class ProfileScreenState extends State<ProfileScreen> {
           icon: const Icon(Icons.edit_outlined, size: 17),
           label: const Text('Edit'),
         ),
-        TextButton(
+        TextButton.icon(
           onPressed:
               vm.busy
                   ? null
@@ -343,9 +351,22 @@ class ProfileScreenState extends State<ProfileScreen> {
                     await state.archive(event);
                     if (mounted) showFailure(context, state.error);
                   },
-          child: Text(event.archived ? 'Restore' : 'Archive'),
+          icon:
+              vm.busy
+                  ? const SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                  : Icon(
+                    event.archived
+                        ? Icons.unarchive_outlined
+                        : Icons.archive_outlined,
+                    size: 17,
+                  ),
+          label: Text(event.archived ? 'Restore' : 'Archive'),
         ),
-        TextButton(
+        TextButton.icon(
           onPressed:
               vm.busy
                   ? null
@@ -362,7 +383,19 @@ class ProfileScreenState extends State<ProfileScreen> {
                     await state.delete(event);
                     if (mounted) showFailure(context, state.error);
                   },
-          child: Text(
+          icon:
+              vm.busy
+                  ? const SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                  : Icon(
+                    Icons.delete_outline,
+                    size: 17,
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+          label: Text(
             'Delete',
             style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
@@ -382,27 +415,4 @@ class ProfileScreenState extends State<ProfileScreen> {
       ),
     ],
   );
-}
-
-class SavedCount extends StatelessWidget {
-  const SavedCount({super.key});
-  @override
-  Widget build(BuildContext context) {
-    // Only saved-count changes rebuild this badge; likes and loading do not.
-    final count = context.select<FavoritesNotifier, int>(
-      (vm) => vm.saved.length,
-    );
-    return Column(
-      children: [
-        Text(
-          '$count',
-          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
-        ),
-        const Text(
-          'Saved',
-          style: TextStyle(fontSize: 11, color: Color(0xFF7B8AA0)),
-        ),
-      ],
-    );
-  }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../../core/navigation/routes.dart';
 import '../../../core/widgets/event_artwork.dart';
 import '../../../core/widgets/event_card.dart';
 import '../../../core/widgets/ui_actions.dart';
@@ -11,6 +12,7 @@ import '../../registration/presentation/ticket_screen.dart';
 import '../../registration/presentation/scanner_screen.dart';
 import '../../chat/presentation/chat_screen.dart';
 import '../../community/presentation/community_notifier.dart';
+import '../../weather/presentation/weather_section.dart';
 
 class EventDetailsScreen extends StatelessWidget {
   const EventDetailsScreen({super.key, required this.event});
@@ -90,20 +92,22 @@ class EventDetailsScreen extends StatelessWidget {
         event.tags.contains('Date TBA')
             ? 'Date to be announced'
             : '${eventDate(event)} ${event.startAt.toLocal().year}',
-        event.tags.contains('Date TBA')
-            ? 'Check the official event page'
-            : '${TimeOfDay.fromDateTime(event.startAt.toLocal()).format(context)} — ${TimeOfDay.fromDateTime(event.endAt.toLocal()).format(context)} · local time',
+        !event.timeKnown || event.tags.contains('Date TBA')
+            ? 'Time TBA${event.timezone == null ? '' : ' · ${event.timezone}'}'
+            : '${TimeOfDay.fromDateTime(event.startAt.toLocal()).format(context)} — ${TimeOfDay.fromDateTime(event.endAt.toLocal()).format(context)}${event.timezone == null ? ' · local time' : ' · ${event.timezone}'}',
       ),
       _line(
         Icons.location_on_outlined,
         event.venue.name,
-        '${event.venue.city}${event.venue.address == null ? '' : ' · ${event.venue.address}'}',
+        '${event.venue.locationLabel.isEmpty ? event.venue.city : event.venue.locationLabel}${event.venue.address == null ? '' : ' · ${event.venue.address}'}',
       ),
       _line(
         Icons.confirmation_number_outlined,
         event.priceLabel,
         '${event.format}${event.capacity == null ? '' : ' · ${event.capacity} spots'}',
       ),
+      const SizedBox(height: 20),
+      WeatherSection(event: event),
       const SizedBox(height: 24),
       Text(
         'A little more about it',
@@ -131,11 +135,23 @@ class EventDetailsScreen extends StatelessWidget {
           icon: const Icon(Icons.mail_outline),
           label: const Text('Contact organizer'),
         ),
+      if (event.ticketUrl != null)
+        TextButton.icon(
+          onPressed: () => openLink(context, event.ticketUrl ?? ''),
+          icon: const Icon(Icons.confirmation_number_outlined),
+          label: const Text('Get event tickets'),
+        ),
       if (event.url != null)
         TextButton.icon(
           onPressed: () => openLink(context, event.url ?? ''),
           icon: const Icon(Icons.open_in_new_rounded),
           label: const Text('Official event website'),
+        ),
+      if (event.kindredUrl != null)
+        TextButton.icon(
+          onPressed: () => openLink(context, event.kindredUrl ?? ''),
+          icon: const Icon(Icons.public_outlined),
+          label: const Text('View on Kindred'),
         ),
       const SizedBox(height: 24),
       _actions(context),
@@ -190,6 +206,7 @@ class EventDetailsScreen extends StatelessWidget {
                       await Navigator.push(
                         context,
                         MaterialPageRoute<void>(
+                          settings: const RouteSettings(name: Routes.ticket),
                           builder:
                               (_) => TicketScreen(
                                 event: event,
@@ -231,11 +248,18 @@ class EventDetailsScreen extends StatelessWidget {
                         await vm.toggle(event);
                         if (context.mounted) showFailure(context, vm.error);
                       },
-              icon: Icon(
-                favorites.isSaved(event)
-                    ? Icons.bookmark
-                    : Icons.bookmark_border,
-              ),
+              icon:
+                  favorites.busy
+                      ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                      : Icon(
+                        favorites.isSaved(event)
+                            ? Icons.bookmark
+                            : Icons.bookmark_border,
+                      ),
               label: const Text('Save'),
             ),
             OutlinedButton.icon(
@@ -247,11 +271,18 @@ class EventDetailsScreen extends StatelessWidget {
                         await vm.toggle(event, like: true);
                         if (context.mounted) showFailure(context, vm.error);
                       },
-              icon: Icon(
-                favorites.isLiked(event)
-                    ? Icons.favorite
-                    : Icons.favorite_border,
-              ),
+              icon:
+                  favorites.busy
+                      ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                      : Icon(
+                        favorites.isLiked(event)
+                            ? Icons.favorite
+                            : Icons.favorite_border,
+                      ),
               label: const Text('Like'),
             ),
           ],
@@ -262,6 +293,7 @@ class EventDetailsScreen extends StatelessWidget {
                 () => Navigator.push(
                   context,
                   MaterialPageRoute<void>(
+                    settings: const RouteSettings(name: Routes.chat),
                     builder: (_) => ChatScreen(event: event),
                   ),
                 ),
@@ -274,6 +306,7 @@ class EventDetailsScreen extends StatelessWidget {
                 () => Navigator.push(
                   context,
                   MaterialPageRoute<void>(
+                    settings: const RouteSettings(name: Routes.scanner),
                     builder: (_) => ScannerScreen(event: event),
                   ),
                 ),
@@ -307,28 +340,51 @@ class EventDetailsScreen extends StatelessWidget {
                   const SizedBox(height: 8),
                   const Text('Creating space for people and ideas.'),
                   const SizedBox(height: 20),
-                  FilledButton(
-                    onPressed: () async {
-                      final vm = context.read<CommunityNotifier>();
-                      final ok = await vm.follow(
-                        event.ownerId.isEmpty ? event.organizer : event.ownerId,
-                      );
-                      if (sheet.mounted) {
-                        if (ok) {
-                          Navigator.pop(sheet);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'You are now following this organizer.',
-                              ),
-                            ),
-                          );
-                        } else {
-                          showFailure(sheet, vm.error);
-                        }
-                      }
-                    },
-                    child: const Text('Follow organizer'),
+                  Consumer<CommunityNotifier>(
+                    builder:
+                        (sheetContext, community, _) => FilledButton.icon(
+                          onPressed:
+                              community.busy
+                                  ? null
+                                  : () async {
+                                    final vm =
+                                        context.read<CommunityNotifier>();
+                                    final ok = await vm.follow(
+                                      event.ownerId.isEmpty
+                                          ? event.organizer
+                                          : event.ownerId,
+                                    );
+                                    if (sheet.mounted) {
+                                      if (ok) {
+                                        Navigator.pop(sheet);
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          const SnackBar(
+                                            content: Text(
+                                              'You are now following this organizer.',
+                                            ),
+                                          ),
+                                        );
+                                      } else {
+                                        showFailure(sheet, vm.error);
+                                      }
+                                    }
+                                  },
+                          icon:
+                              community.busy
+                                  ? const SizedBox(
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                  : const Icon(Icons.person_add_alt_1_outlined),
+                          label: Text(
+                            community.busy ? 'Following…' : 'Follow organizer',
+                          ),
+                        ),
                   ),
                 ],
               ),

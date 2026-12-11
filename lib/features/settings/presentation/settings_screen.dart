@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../../core/navigation/routes.dart';
 import '../../../core/storage/photo_service.dart';
 import '../../../core/widgets/ui_actions.dart';
 import '../../about/presentation/about_screen.dart';
@@ -47,6 +48,8 @@ class SettingsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
+            // Keep Flutter 3.29 compatibility (initialValue added in 3.33).
+            // ignore: deprecated_member_use
             value: settings.category,
             decoration: const InputDecoration(
               labelText: 'Default Explore category',
@@ -111,7 +114,10 @@ class SettingsScreen extends StatelessWidget {
             onTap:
                 () => Navigator.push(
                   context,
-                  MaterialPageRoute<void>(builder: (_) => const AboutScreen()),
+                  MaterialPageRoute<void>(
+                    settings: const RouteSettings(name: Routes.about),
+                    builder: (_) => const AboutScreen(),
+                  ),
                 ),
           ),
           const SizedBox(height: 24),

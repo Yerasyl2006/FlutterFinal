@@ -4,6 +4,8 @@ import '../../features/catalogue/presentation/explore_screen.dart';
 import '../../features/create_event/presentation/create_event_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/reels/presentation/reels_screen.dart';
+import 'reels_observer.dart';
+import 'routes.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key, this.initialIndex = 1});
@@ -24,7 +26,7 @@ class _AppShellState extends State<AppShell> {
   final _createKey = GlobalKey<CreateEventState>();
   final _profileKey = GlobalKey<ProfileScreenState>();
   final _reelsActive = ValueNotifier<bool>(false);
-  late final _observer = _ReelsObserver(_updateVideo);
+  late final _observer = ReelsObserver(_updateVideo);
   void _updateVideo() {
     _reelsActive.value = _index == 2 && _observer.depth <= 1;
   }
@@ -100,7 +102,10 @@ class _AppShellState extends State<AppShell> {
               key: _keys[index],
               observers: index == 2 ? [_observer] : [],
               onGenerateRoute:
-                  (_) => MaterialPageRoute<void>(builder: (_) => _tab(index)),
+                  (_) => MaterialPageRoute<void>(
+                    settings: const RouteSettings(name: Routes.home),
+                    builder: (_) => _tab(index),
+                  ),
             ),
           ),
         ),
@@ -133,21 +138,4 @@ class _AppShellState extends State<AppShell> {
       ),
     ),
   );
-}
-
-class _ReelsObserver extends NavigatorObserver {
-  _ReelsObserver(this.changed);
-  final VoidCallback changed;
-  int depth = 0;
-  @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    depth++;
-    changed();
-  }
-
-  @override
-  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    depth--;
-    changed();
-  }
 }

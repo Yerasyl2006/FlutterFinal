@@ -19,8 +19,28 @@ import time
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.error import HTTPError, URLError
-from urllib.parse import parse_qs, quote, urlsplit
-from urllib.request import urlopen
+from urllib.parse import parse_qs, quote, urlencode, urlsplit
+from urllib.request import Request, urlopen
+
+
+def load_dotenv():
+    """Load optional .env files without overriding explicit environment variables."""
+    root = Path(__file__).resolve().parent.parent
+    for candidate in (root / '.env', Path(__file__).resolve().parent / '.env'):
+        if not candidate.is_file():
+            continue
+        for raw_line in candidate.read_text(encoding='utf-8').splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith('#') or '=' not in line:
+                continue
+            key, value = line.split('=', 1)
+            key = key.strip()
+            value = value.strip().strip('"').strip("'")
+            if key and key not in os.environ:
+                os.environ[key] = value
+
+
+load_dotenv()
 
 
 def now():
@@ -46,35 +66,103 @@ def stamp(value):
         raise ApiError(422, 'Invalid event date.') from None
 
 
-def ticketmaster_event(event_id):
-    key = os.environ.get('TICKETMASTER_API_KEY', '')
-    require(bool(key), 'Configure TICKETMASTER_API_KEY on the backend.', 503)
-    url = 'https://app.ticketmaster.com/discovery/v2/events/' + quote(event_id, safe='') + '.json?apikey=' + quote(key, safe='')
+def kindred_key():
+    return os.environ.get('KINDRED_API_KEY', '').strip()
+
+
+def kindred_base_url():
+    return os.environ.get('KINDRED_BASE_URL', 'https://www.kindredoo.com/api/v1').rstrip('/')
+
+
+def media_base_url():
+    base = (
+        os.environ.get('PUBLIC_BASE_URL')
+        or os.environ.get('RENDER_EXTERNAL_URL')
+        or (f"https://{os.environ['BACKEND_API_HOST']}" if os.environ.get('BACKEND_API_HOST') else '')
+    ).rstrip('/')
+    return base
+
+
+def kindred_request(path, query=None):
+    key = kindred_key()
+    require(bool(key), 'Configure KINDRED_API_KEY on the backend server.', 503)
+    qs = ('?' + urlencode({k: v for k, v in (query or {}).items() if v is not None and v != ''})) if query else ''
+    url = f'{kindred_base_url()}{path}{qs}'
+    request = Request(url, headers={
+        'Authorization': f'Bearer {key}',
+        'Accept': 'application/json',
+        'User-Agent': 'QadamEvents-Backend/1.1',
+    })
     try:
-        with urlopen(url, timeout=8) as response:
-            raw = json.load(response)
+        with urlopen(request, timeout=10) as response:
+            return json.load(response)
     except HTTPError as error:
-        raise ApiError(404 if error.code == 404 else 503, 'Catalogue lookup failed.') from None
+        if error.code == 404:
+            raise ApiError(404, 'Event not found in Kindred catalogue.') from None
+        if error.code in (401, 403):
+            raise ApiError(502, 'Catalogue provider authentication failed.') from None
+        if error.code == 429:
+            retry_after = error.headers.get('Retry-After', '60') if error.headers else '60'
+            raise ApiError(429, f'Catalogue rate limit exceeded. Retry after {retry_after}s.') from None
+        raise ApiError(503, 'Catalogue unavailable. Retry later.') from None
     except (URLError, TimeoutError, ValueError):
         raise ApiError(503, 'Catalogue unavailable. Retry later.') from None
-    venues = raw.get('_embedded', {}).get('venues', [])
-    venue = venues[0] if venues else {}
-    start = raw.get('dates', {}).get('start', {})
-    date = start.get('dateTime') or start.get('localDate', '2100-01-01') + 'T00:00:00+00:00'
-    end = raw.get('dates', {}).get('end', {}).get('dateTime') or (stamp(date) + timedelta(hours=2)).isoformat()
-    return {'id': raw['id'], 'title': raw['name'], 'description': raw.get('info') or raw.get('pleaseNote') or 'See the official event page.', 'category': 'Other', 'startAt': date, 'endAt': end,
-            'venue': {'name': venue.get('name', 'To be announced'), 'city': venue.get('city', {}).get('name', ''), 'address': venue.get('address', {}).get('line1')},
-            'ownerId': '', 'organizer': 'Ticketmaster partner', 'source': 'ticketmaster', 'status': 'published', 'archived': False, 'priceKnown': False, 'url': raw.get('url'), 'tags': []}
+
+
+def kindred_to_canonical_event(raw):
+    start = raw.get('start') or '2100-01-01T00:00:00+00:00'
+    end = raw.get('end') or (stamp(start) + timedelta(hours=2)).isoformat()
+    images = raw.get('images') if isinstance(raw.get('images'), dict) else {}
+    cover = images.get('card') or images.get('og')
+    return {
+        'id': raw['id'],
+        'title': raw['title'],
+        'description': raw.get('summary') or 'See the official event page.',
+        'category': raw.get('category_label') or raw.get('category') or 'Other',
+        'categorySlug': raw.get('category'),
+        'startAt': start,
+        'endAt': end,
+        'timeKnown': raw.get('time_known', True),
+        'timezone': raw.get('timezone'),
+        'venue': {
+            'name': raw.get('venue') or 'To be announced',
+            'city': raw.get('city') or '',
+            'region': raw.get('region'),
+            'country': raw.get('country'),
+            'countryName': raw.get('country_name'),
+        },
+        'ownerId': '',
+        'organizer': 'Kindred Events',
+        'source': 'kindred',
+        'status': 'published',
+        'archived': False,
+        'priceKnown': bool(raw.get('price')),
+        'priceText': raw.get('price'),
+        'cover': cover,
+        'url': raw.get('official_url') or raw.get('ticket_url') or raw.get('kindred_url'),
+        'ticketUrl': raw.get('ticket_url'),
+        'kindredUrl': raw.get('kindred_url'),
+        'tags': ['Time TBA'] if raw.get('time_known') is False else [],
+    }
+
+
+def kindred_event(event_id):
+    payload = kindred_request('/events/' + quote(event_id, safe=''))
+    raw = payload.get('data') if isinstance(payload, dict) and isinstance(payload.get('data'), dict) else payload
+    return kindred_to_canonical_event(raw)
 
 
 class Backend:
-    def __init__(self, database, catalogue=ticketmaster_event):
+    def __init__(self, database, catalogue=kindred_event, catalogue_api=kindred_request):
         self.catalogue = catalogue
+        self.catalogue_api = catalogue_api
         self.lock = threading.RLock()
         self.db = sqlite3.connect(database, check_same_thread=False)
         self.db.row_factory = sqlite3.Row
         self.db.executescript('''
             PRAGMA journal_mode=WAL;
+            PRAGMA synchronous=NORMAL;
+            PRAGMA busy_timeout=5000;
             CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY, email TEXT UNIQUE NOT NULL, salt TEXT NOT NULL, password TEXT NOT NULL, profile TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS sessions(digest TEXT PRIMARY KEY, user_id TEXT NOT NULL, expires REAL NOT NULL);
             CREATE TABLE IF NOT EXISTS records(kind TEXT NOT NULL, id TEXT NOT NULL, owner TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY(kind,id));
@@ -173,8 +261,15 @@ class Backend:
                 raise
 
     def route(self, method, path, query, body, token):
-        if path == '/api/health' and method == 'GET':
-            return 200, {'service': 'qadam-course-backend', 'storage': 'sqlite', 'status': 'ok'}
+        if path == '/api/health' and method in ('GET', 'HEAD'):
+            self.db.execute('SELECT 1').fetchone()
+            return 200, {
+                'service': 'qadam-course-backend',
+                'storage': 'sqlite',
+                'status': 'ok',
+                'catalogueConfigured': bool(kindred_key()),
+                'mediaBaseConfigured': media_base_url().startswith('https://'),
+            }
         if path.startswith('/api/auth/') and method == 'POST':
             email, password = body.get('email', ''), body.get('password', '')
             require(isinstance(email, str) and isinstance(password, str), 'Invalid credentials.', 422)
@@ -202,7 +297,7 @@ class Backend:
             require(0 < len(image) <= 5_000_000, 'Image limit is 5 MB.', 413)
             mime = 'image/png' if image.startswith(b'\x89PNG\r\n\x1a\n') else 'image/jpeg' if image.startswith(b'\xff\xd8\xff') else 'image/webp' if image.startswith(b'RIFF') and image[8:12] == b'WEBP' else None
             require(mime is not None, 'Use PNG, JPEG or WebP.')
-            base = os.environ.get('PUBLIC_BASE_URL', '').rstrip('/')
+            base = media_base_url()
             require(base.startswith('https://'), 'Set PUBLIC_BASE_URL to the HTTPS backend URL.', 503)
             identifier = secrets.token_hex(24)
             self.db.execute('INSERT INTO media VALUES(?,?,?,?)', (identifier, user['id'], mime, image))
@@ -225,6 +320,26 @@ class Backend:
             return 201, self.put('verification', {'id': user['id'], 'status': 'pending', 'createdAt': now()}, user['id'])
         pieces = path.strip('/').split('/')
         require(len(pieces) >= 2 and pieces[0] == 'api', 'Route gone.', 404)
+        if pieces[1] == 'catalogue' and method == 'GET':
+            sub = pieces[2] if len(pieces) >= 3 else ''
+            if sub == 'events' and len(pieces) == 3:
+                allowed = ('country', 'city', 'category', 'from', 'to', 'q', 'page', 'limit', 'sort')
+                forwarded = {k: query[k] for k in allowed if k in query and query[k] != ''}
+                return 200, self.catalogue_api('/events', forwarded)
+            if sub == 'events' and len(pieces) == 4:
+                identifier = pieces[3]
+                require(bool(re.fullmatch(r'[A-Za-z0-9_-]{1,200}', identifier)), 'Invalid event id.')
+                payload = self.catalogue_api('/events/' + quote(identifier, safe=''))
+                if isinstance(payload, dict) and isinstance(payload.get('data'), dict):
+                    self.put('catalogue', kindred_to_canonical_event(payload['data']), '')
+                elif isinstance(payload, dict) and 'id' in payload:
+                    self.put('catalogue', kindred_to_canonical_event(payload), '')
+                return 200, payload
+            if sub == 'categories' and len(pieces) == 3:
+                return 200, self.catalogue_api('/categories')
+            if sub == 'countries' and len(pieces) == 3:
+                return 200, self.catalogue_api('/countries')
+            raise ApiError(404, 'Route gone. Go back.')
         resource, identifier = pieces[1], pieces[2] if len(pieces) == 3 else None
         if resource == 'events':
             if method == 'GET':
@@ -336,7 +451,7 @@ class Handler(BaseHTTPRequestHandler):
         # Never print a query string, request body, password or Authorization.
         return
 
-    def send_json(self, status, body):
+    def send_json(self, status, body, head_only=False):
         payload = b'' if body is None else json.dumps(body, ensure_ascii=False).encode()
         self.send_response(status)
         self.send_header('Content-Type', 'application/json; charset=utf-8')
@@ -344,9 +459,11 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Cache-Control', 'no-store')
         self.send_header('Access-Control-Allow-Origin', '*')
         self.send_header('Access-Control-Allow-Headers', 'Authorization,Content-Type')
-        self.send_header('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS')
+        self.send_header('Access-Control-Allow-Methods', 'GET,HEAD,POST,PUT,DELETE,OPTIONS')
+        self.send_header('Access-Control-Max-Age', '600')
         self.end_headers()
-        self.wfile.write(payload)
+        if not head_only:
+            self.wfile.write(payload)
 
     def do_OPTIONS(self):
         self.send_json(204, None)
@@ -364,6 +481,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_response(200)
                 self.send_header('Content-Type', row['mime'])
                 self.send_header('Content-Length', str(len(row['payload'])))
+                self.send_header('Cache-Control', 'public, max-age=86400')
                 self.send_header('X-Content-Type-Options', 'nosniff')
                 self.send_header('Access-Control-Allow-Origin', '*')
                 self.end_headers()
@@ -378,7 +496,7 @@ class Handler(BaseHTTPRequestHandler):
             # Saved snapshots have an internal scoped storage key; expose source id.
             if parsed.path in ('/api/saves', '/api/likes') and isinstance(result, list):
                 result = [dict(item, id=item['id'].split(':', 1)[1]) for item in result]
-            self.send_json(status, result)
+            self.send_json(status, result, head_only=self.command == 'HEAD')
         except ApiError as error:
             self.send_json(error.status, {'error': error.message})
         except (ValueError, UnicodeError):
@@ -390,7 +508,7 @@ class Handler(BaseHTTPRequestHandler):
             print('Backend failure:', type(error).__name__, flush=True)
             self.send_json(500, {'error': 'Server error. Retry.'})
 
-    do_GET = do_POST = do_PUT = do_DELETE = dispatch
+    do_GET = do_HEAD = do_POST = do_PUT = do_DELETE = dispatch
 
 
 def create_server(backend, host='127.0.0.1', port=8787):
@@ -402,9 +520,9 @@ def create_server(backend, host='127.0.0.1', port=8787):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--host', default='127.0.0.1')
-    parser.add_argument('--port', type=int, default=8787)
-    parser.add_argument('--db', default=str(Path(__file__).parent / 'data/qadam.sqlite3'))
+    parser.add_argument('--host', default=os.environ.get('HOST', '127.0.0.1'))
+    parser.add_argument('--port', type=int, default=int(os.environ.get('PORT', '8787')))
+    parser.add_argument('--db', default=os.environ.get('QADAM_DB_PATH', str(Path(__file__).parent / 'data/qadam.sqlite3')))
     parser.add_argument('--seed-demo', action='store_true')
     parser.add_argument('--verify-email')
     parser.add_argument('--publish-event')
@@ -413,7 +531,8 @@ def main():
     args = parser.parse_args()
     Path(args.db).parent.mkdir(parents=True, exist_ok=True)
     backend = Backend(args.db)
-    if args.seed_demo:
+    seed_demo = args.seed_demo or os.environ.get('QADAM_SEED_DEMO', '').lower() == 'true'
+    if seed_demo:
         backend.seed_demo()
     if args.verify_email or args.publish_event:
         with backend.db:
@@ -435,7 +554,7 @@ def main():
         context.minimum_version = ssl.TLSVersion.TLSv1_2
         context.load_cert_chain(args.cert, args.key)
         server.socket = context.wrap_socket(server.socket, server_side=True)
-    print(f'Qadam backend listening on {args.host}:{args.port}; demo_seed={args.seed_demo}.', flush=True)
+    print(f'Qadam backend listening on {args.host}:{args.port}; demo_seed={seed_demo}.', flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:video_player/video_player.dart';
 import '../../../core/env.dart';
+import '../../../core/navigation/routes.dart';
 import '../../../core/widgets/event_artwork.dart';
 import '../../../core/widgets/event_card.dart';
 import '../../../core/widgets/ui_actions.dart';
-import '../../catalogue/domain/catalogue_repository.dart';
 import '../../community/domain/community_item.dart';
 import '../../community/presentation/comments_screen.dart';
 import '../../community/presentation/community_notifier.dart';
@@ -228,9 +228,10 @@ class _ReelPlayerState extends State<ReelPlayer> with WidgetsBindingObserver {
                     await _controller?.pause();
                     if (!context.mounted) return;
                     try {
-                      final event = await context
-                          .read<CatalogueRepository>()
-                          .getById(reel.eventId ?? '');
+                      final event = await resolveEventById(
+                        context,
+                        reel.eventId ?? '',
+                      );
                       if (context.mounted) openEvent(context, event);
                     } catch (error) {
                       if (context.mounted) {
@@ -269,6 +270,7 @@ class _ReelPlayerState extends State<ReelPlayer> with WidgetsBindingObserver {
                 Navigator.push(
                   context,
                   MaterialPageRoute<void>(
+                    settings: const RouteSettings(name: Routes.comments),
                     builder: (_) => CommentsScreen(parentId: reel.id),
                   ),
                 );

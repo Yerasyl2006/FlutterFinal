@@ -20,9 +20,9 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<AppUser?> restore() async {
     _check();
-    final token = await secure.read();
+    final hasSession = await secure.hasToken();
     final json = store.read('demo_user');
-    return token == 'qadam-demo-session' && json is Map<String, dynamic>
+    return hasSession && json is Map<String, dynamic>
         ? AppUser.fromJson(json)
         : null;
   }
@@ -64,7 +64,7 @@ class FakeAuthRepository implements AuthRepository {
               email: normalized,
               verified: normalized.startsWith('organizer'),
             );
-    await secure.write('qadam-demo-session');
+    await secure.saveDemoSession();
     await store.write('demo_user', user.toJson());
     return user;
   }
@@ -84,7 +84,7 @@ class FakeAuthRepository implements AuthRepository {
       'user': user.toJson(),
     };
     await store.write('demo_accounts', accounts);
-    await secure.write('qadam-demo-session');
+    await secure.saveDemoSession();
     await store.write('demo_user', user.toJson());
     return user;
   }

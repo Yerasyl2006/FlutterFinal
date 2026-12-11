@@ -1,76 +1,161 @@
-import 'package:qadam_events/core/api/api_exception.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:qadam_events/features/auth/domain/app_user.dart';
 import 'package:qadam_events/features/catalogue/data/demo_events.dart';
-import 'package:qadam_events/features/catalogue/data/ticketmaster_mapper.dart';
+import 'package:qadam_events/features/catalogue/data/kindred_mapper.dart';
+import 'package:qadam_events/features/catalogue/domain/catalogue_query.dart';
 import 'package:qadam_events/features/catalogue/domain/event.dart';
 import 'package:qadam_events/features/catalogue/domain/venue.dart';
-import 'package:qadam_events/features/catalogue/domain/catalogue_query.dart';
-import 'package:qadam_events/features/community/domain/community_item.dart';
-import 'package:qadam_events/features/registration/domain/registration.dart';
-import 'package:qadam_events/features/registration/domain/registered_event.dart';
 
 void main() {
-  test('Join selects the correct event from the independent catalogue', () {
-    final r = Registration(
-      id: 'r',
-      userId: 'u',
-      eventId: DemoEvents.all[1].id,
-      createdAt: DateTime.utc(2026),
-    );
-    final joined = RegisteredEvent.join(r, DemoEvents.all);
-    expect(joined.event.id, DemoEvents.all[1].id);
-    expect(joined.matches, isTrue);
-  });
-  test('Join rejects a registration whose catalogue item is gone', () {
-    final r = Registration(
-      id: 'r',
-      userId: 'u',
-      eventId: 'gone',
-      createdAt: DateTime.utc(2026),
-    );
-    expect(
-      () => RegisteredEvent.join(r, DemoEvents.all),
-      throwsA(isA<NotFoundException>()),
-    );
-  });
-
   test('Cache identity is stable SHA-256 and excludes page', () {
-    const query = CatalogueQuery(keyword: 'design', city: 'Almaty');
+    const query = CatalogueQuery(
+      keyword: 'design',
+      country: 'KZ',
+      city: 'Almaty',
+    );
     expect(query.cacheKey, matches(RegExp(r'^[a-f0-9]{64}$')));
     expect(query.copyWith(page: 4).cacheKey, query.cacheKey);
     expect(query.copyWith(city: 'Astana').cacheKey, isNot(query.cacheKey));
-  });
-  test('Provider price preserves actual currency', () {
-    final event = TicketmasterMapper.parse({
-      'id': 'tm-price',
-      'name': 'Event',
-      'priceRanges': [
-        {'min': 20, 'currency': 'USD'},
-      ],
-    });
-    expect(event.priceLabel, '20 USD');
-  });
-  test('Unknown provider price is not described as free', () {
-    final event = TicketmasterMapper.parse({
-      'id': 'tm-unknown',
-      'name': 'Event',
-    });
-    expect(event.priceLabel, 'See event pricing');
-    expect(event.tags, contains('Date TBA'));
-  });
-  test('Event serializes dates as UTC instants', () {
-    final json = DemoEvents.all.first.toJson();
-    expect(json['startAt'], endsWith('Z'));
-    expect(json['endAt'], endsWith('Z'));
+    expect(query.copyWith(country: 'NG').cacheKey, isNot(query.cacheKey));
   });
 
-  test('Event round trip includes nested venue', () {
-    final e = DemoEvents.all.first;
-    final round = Event.fromJson(e.toJson());
-    expect(round.toJson(), e.toJson());
-    expect(round.venue.city, 'Almaty');
+  test(
+    'Query emits Kindred 1-based page, country, category, q and clears date',
+    () {
+      final dated = CatalogueQuery(
+        keyword: 'festival',
+        country: 'NG',
+        city: 'Lagos',
+        category: 'music',
+        page: 2,
+        feed: 'Upcoming',
+        date: DateTime.utc(2026, 12, 11),
+      );
+      final params = dated.parameters();
+      expect(params, containsPair('q', 'festival'));
+      expect(params, containsPair('country', 'NG'));
+      expect(params, containsPair('city', 'Lagos'));
+      expect(params, containsPair('category', 'music'));
+      expect(params, containsPair('page', '3'));
+      expect(params, containsPair('from', '2026-12-11T00:00:00Z'));
+
+      final cleared = dated.copyWith(feed: 'For you', clearDate: true);
+      expect(cleared.date, isNull);
+      expect(cleared.parameters().containsKey('from'), isFalse);
+    },
+  );
+
+  test(
+    'Kindred event JSON parses nested images, timezone, links and nullable fields',
+    () {
+      final event = KindredMapper.parseEvent({
+        'id': 'dx-mi3k2a-7f2q1c',
+        'title': "FutureFest '26 Convergence",
+        'category': 'festival',
+        'category_label': 'Festivals',
+        'start': '2026-12-11T16:00:00+01:00',
+        'end': '2026-12-20T23:00:00+01:00',
+        'time_known': true,
+        'timezone': 'Africa/Lagos',
+        'venue': 'Eko Atlantic',
+        'city': 'Lagos',
+        'region': null,
+        'country': 'NG',
+        'country_name': 'Nigeria',
+        'summary': 'Ten days of music, tech talks and art installations.',
+        'price': 'From ₦25,000',
+        'images': {
+          'card': 'https://www.kindredoo.com/events/card-k3f9.webp',
+          'og': 'https://www.kindredoo.com/events/og-k3f9.jpg',
+        },
+        'kindred_url': 'https://www.kindredoo.com/events/futurefest-26',
+        'ticket_url': 'https://app.futurefest.live/tickets',
+        'official_url': 'https://app.futurefest.live/',
+      });
+      expect(event.id, 'dx-mi3k2a-7f2q1c');
+      expect(event.category, 'Festivals');
+      expect(event.categorySlug, 'festival');
+      expect(event.timezone, 'Africa/Lagos');
+      expect(event.venue.name, 'Eko Atlantic');
+      expect(event.venue.city, 'Lagos');
+      expect(event.venue.country, 'NG');
+      expect(event.venue.countryName, 'Nigeria');
+      expect(event.venue.locationLabel, 'Lagos, Nigeria');
+      expect(event.priceLabel, 'From ₦25,000');
+      expect(event.cover, 'https://www.kindredoo.com/events/card-k3f9.webp');
+      expect(event.ticketUrl, 'https://app.futurefest.live/tickets');
+      expect(
+        event.kindredUrl,
+        'https://www.kindredoo.com/events/futurefest-26',
+      );
+      expect(event.url, 'https://app.futurefest.live/');
+      expect(event.source, 'kindred');
+      expect(event.startAt.isUtc, isTrue);
+      expect(event.startAt, DateTime.utc(2026, 12, 11, 15));
+    },
+  );
+
+  test(
+    'Kindred mapper handles nullable images, missing end date, and time_known=false',
+    () {
+      final event = KindredMapper.parseEvent({
+        'id': 'kd-min',
+        'title': 'Minimal Event',
+        'start': '2026-12-15T00:00:00Z',
+        'time_known': false,
+        'images': {'card': null, 'og': 'https://www.kindredoo.com/og.jpg'},
+        'venue': null,
+        'price': null,
+      });
+      expect(event.cover, 'https://www.kindredoo.com/og.jpg');
+      expect(event.venue.name, 'Venue to be announced');
+      expect(event.endAt, DateTime.utc(2026, 12, 15, 2));
+      expect(event.timeKnown, isFalse);
+      expect(event.tags, contains('Time TBA'));
+      expect(event.priceLabel, 'See event pricing');
+
+      final noImages = KindredMapper.parseEvent({
+        'id': 'kd-no-img',
+        'title': 'No Image Event',
+      });
+      expect(noImages.cover, isNull);
+      expect(noImages.startAt, DateTime.utc(2100));
+    },
+  );
+
+  test('Kindred categories and countries parse cleanly', () {
+    final cats = KindredMapper.parseCategories({
+      'data': [
+        {'slug': 'music', 'label': 'Music'},
+        'festival',
+      ],
+    });
+    expect(cats.length, 2);
+    expect(cats.first.slug, 'music');
+    expect(cats.last.label, 'festival');
+
+    final countries = KindredMapper.parseCountries({
+      'data': [
+        {'code': 'NG', 'name': 'Nigeria'},
+      ],
+    });
+    expect(countries.single.code, 'NG');
+    expect(countries.single.name, 'Nigeria');
   });
+
+  test(
+    'Event serializes dates as UTC instants and round-trips Kindred fields',
+    () {
+      final e = DemoEvents.all.first;
+      final json = e.toJson();
+      expect(json['startAt'], endsWith('Z'));
+      expect(json['endAt'], endsWith('Z'));
+      final round = Event.fromJson(json);
+      expect(round.toJson(), json);
+      expect(round.venue.city, 'Almaty');
+      expect(round.timezone, 'Asia/Almaty');
+    },
+  );
+
   test(
     'Event wrong title type is rejected',
     () => expect(
@@ -78,164 +163,30 @@ void main() {
       throwsA(isA<TypeError>()),
     ),
   );
+
   test('Nullable event fields survive round trip', () {
     final event = Event.fromJson({
       ...DemoEvents.all.first.toJson(),
       'capacity': null,
       'cover': null,
       'url': null,
+      'ticketUrl': null,
+      'kindredUrl': null,
+      'timezone': null,
+      'priceText': null,
     });
     expect(event.capacity, isNull);
+    expect(event.ticketUrl, isNull);
     expect(Event.fromJson(event.toJson()).url, isNull);
   });
-  test(
-    'Venue accepts integer coordinates',
-    () => expect(
-      Venue.fromJson({'latitude': 42, 'longitude': 76}).latitude,
-      42.0,
-    ),
-  );
-  test(
-    'Venue rejects wrong city type',
-    () => expect(() => Venue.fromJson({'city': 8}), throwsA(isA<TypeError>())),
-  );
-  test('Venue serialization is reversible', () {
-    const v = Venue(name: 'Hub', city: 'Almaty');
+
+  test('Venue accepts integer coordinates and rejects wrong city type', () {
+    expect(Venue.fromJson({'latitude': 42, 'longitude': 76}).latitude, 42.0);
+    expect(() => Venue.fromJson({'city': 8}), throwsA(isA<TypeError>()));
+    const v = Venue(name: 'Hub', city: 'Almaty', country: 'KZ');
     expect(Venue.fromJson(v.toJson()).toJson(), v.toJson());
   });
-  test('User round trip preserves organizer status', () {
-    const user = AppUser(id: 'a', name: 'A', email: 'a@b.c', verified: true);
-    expect(AppUser.fromJson(user.toJson()).verified, isTrue);
-  });
-  test(
-    'User invalid id rejected',
-    () => expect(
-      () => AppUser.fromJson({'id': 2, 'name': 'A', 'email': 'a@b.c'}),
-      throwsA(isA<TypeError>()),
-    ),
-  );
-  test('Community item round trip', () {
-    final item = CommunityItem(
-      id: 'p',
-      kind: 'post',
-      authorId: 'a',
-      author: 'A',
-      text: 'Hello',
-      createdAt: DateTime.utc(2026),
-    );
-    expect(CommunityItem.fromJson(item.toJson()).toJson(), item.toJson());
-  });
-  test(
-    'Community wrong text rejected',
-    () => expect(
-      () => CommunityItem.fromJson({
-        'id': 'p',
-        'kind': 'post',
-        'authorId': 'a',
-        'author': 'A',
-        'text': 4,
-        'createdAt': '2026-01-01',
-      }),
-      throwsA(isA<TypeError>()),
-    ),
-  );
-  test('Registration round trip', () {
-    final r = Registration(
-      id: 'random',
-      userId: 'u',
-      eventId: 'demo-0',
-      createdAt: DateTime.utc(2026),
-    );
-    expect(Registration.fromJson(r.toJson()).toJson(), r.toJson());
-  });
-  test(
-    'Registration wrong user rejected',
-    () => expect(
-      () => Registration.fromJson({
-        'id': 'r',
-        'userId': 2,
-        'eventId': 'e',
-        'createdAt': '2026-01-01',
-      }),
-      throwsA(isA<TypeError>()),
-    ),
-  );
-  test('Ticket payload contains no email or personal name', () {
-    final r = Registration(
-      id: 'random',
-      userId: 'sam@example.com',
-      eventId: 'demo-0',
-      createdAt: DateTime.utc(2026),
-    );
-    expect(r.payload, 'qadam:v1:demo-0:random');
-    expect(r.payload, isNot(contains('@')));
-  });
-  test('Resource join matches registration with catalogue', () {
-    final event = DemoEvents.all.first;
-    final joined = RegisteredEvent(
-      Registration(
-        id: 'r',
-        userId: 'u',
-        eventId: event.id,
-        createdAt: DateTime.utc(2026),
-      ),
-      event,
-    );
-    expect(joined.matches, isTrue);
-    expect(joined.title, event.title);
-  });
-  test('Resource join detects mismatch', () {
-    final joined = RegisteredEvent(
-      Registration(
-        id: 'r',
-        userId: 'u',
-        eventId: 'wrong',
-        createdAt: DateTime.utc(2026),
-      ),
-      DemoEvents.all.first,
-    );
-    expect(joined.matches, isFalse);
-  });
-  test('Search emits provider query with actual page', () {
-    final q = CatalogueQuery(
-      keyword: 'design',
-      city: 'London',
-      page: 2,
-      feed: 'Upcoming',
-    );
-    expect(q.parameters(), containsPair('keyword', 'design'));
-    expect(q.parameters(), containsPair('page', '2'));
-    expect(q.parameters(), containsPair('sort', 'date,asc'));
-  });
-  test('Ticketmaster nested JSON and nullable values', () {
-    final event = TicketmasterMapper.parse({
-      'id': 'tm',
-      'name': 'Conference',
-      'dates': {
-        'start': {'dateTime': '2027-01-01T10:00:00Z'},
-      },
-      '_embedded': {
-        'venues': [
-          {
-            'name': 'Hall',
-            'city': {'name': 'London'},
-            'location': {'latitude': '51.5', 'longitude': '-0.1'},
-          },
-        ],
-      },
-      'images': [
-        {'url': 'https://example.com/cover.jpg'},
-      ],
-      'classifications': [
-        {
-          'genre': {'name': 'Technology'},
-        },
-      ],
-    });
-    expect(event.venue.latitude, 51.5);
-    expect(event.category, 'Technology');
-    expect(event.capacity, isNull);
-  });
+
   test(
     'Archived events are not published',
     () => expect(

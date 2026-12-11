@@ -14,18 +14,17 @@ class EventsNotifier extends FeatureNotifier {
   Future<Event?> save(Event event, {required bool creating}) async {
     Event? result;
     await run(() async {
-      result = await repository.save(event, user, creating: creating);
+      result =
+          creating
+              ? await repository.create(event, user)
+              : await repository.update(event, user);
       items = await repository.getAll(user.id);
     });
     return result;
   }
 
   Future<bool> archive(Event event) => run(() async {
-    await repository.save(
-      event.copyWith(archived: !event.archived),
-      user,
-      creating: false,
-    );
+    await repository.update(event.copyWith(archived: !event.archived), user);
     items = await repository.getAll(user.id);
   });
   Future<bool> delete(Event event) => run(() async {

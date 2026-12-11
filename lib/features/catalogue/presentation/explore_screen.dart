@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/event_card.dart';
+import '../../../core/widgets/ui_actions.dart';
 import '../../auth/presentation/auth_notifier.dart';
 import '../../community/presentation/community_feed.dart';
 import '../domain/catalogue_query.dart';
@@ -64,7 +65,15 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     onPressed: _filters,
                     icon: const Icon(Icons.location_on_outlined, size: 17),
                     label: Text(
-                      vm.query.city.isEmpty ? 'Everywhere' : vm.query.city,
+                      [
+                            if (vm.query.city.isNotEmpty) vm.query.city,
+                            if (vm.query.country.isNotEmpty) vm.query.country,
+                          ].isEmpty
+                          ? 'Everywhere'
+                          : [
+                            if (vm.query.city.isNotEmpty) vm.query.city,
+                            if (vm.query.country.isNotEmpty) vm.query.country,
+                          ].join(', '),
                     ),
                   ),
                 ],
@@ -130,7 +139,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
                               _filters();
                             } else {
                               context.read<CatalogueNotifier>().apply(
-                                vm.query.copyWith(feed: feed),
+                                vm.query.copyWith(
+                                  feed: feed,
+                                  clearDate: feed != 'Upcoming',
+                                ),
                               );
                             }
                           },
@@ -272,12 +284,31 @@ class _ExploreScreenState extends State<ExploreScreen> {
         },
       ),
       if (vm.hasMore)
-        OutlinedButton(
+        OutlinedButton.icon(
           onPressed:
               vm.busy
                   ? null
                   : () => context.read<CatalogueNotifier>().load(more: true),
-          child: Text(vm.busy ? 'Loading…' : 'Discover more'),
+          icon:
+              vm.busy
+                  ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                  : const Icon(Icons.expand_more_rounded),
+          label: Text(vm.busy ? 'Loading…' : 'Discover more'),
+        ),
+      if (vm.attribution != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: TextButton(
+            onPressed: () => openLink(context, 'https://www.kindredoo.com'),
+            child: Text(
+              vm.attribution ?? 'Powered by Kindred',
+              style: const TextStyle(fontSize: 12),
+            ),
+          ),
         ),
     ],
   );
@@ -289,8 +320,20 @@ class _ExploreScreenState extends State<ExploreScreen> {
   Future<void> _filters() async {
     final vm = context.read<CatalogueNotifier>();
     final city = TextEditingController(text: vm.query.city);
+    var country = vm.query.country;
     var category = vm.query.category;
     var upcoming = vm.query.feed == 'Upcoming';
+    final categoryItems =
+        vm.categories.isNotEmpty
+            ? vm.categories.map((c) => (c.slug, c.label)).toList()
+            : const [
+              ('hackathon', 'Hackathon'),
+              ('conference', 'Conference'),
+              ('workshop', 'Workshop'),
+              ('meetup', 'Meetup'),
+              ('festival', 'Festivals'),
+            ];
+    final countryItems = vm.countries.isNotEmpty ? vm.countries : const [];
     final result = await showDialog<CatalogueQuery>(
       context: context,
       builder:
@@ -302,25 +345,46 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        if (countryItems.isNotEmpty) ...[
+                          DropdownButtonFormField<String>(
+                            // Keep Flutter 3.29 compatibility (initialValue added in 3.33).
+                            // ignore: deprecated_member_use
+                            value:
+                                countryItems.any((c) => c.code == country)
+                                    ? country
+                                    : '',
+                            isExpanded: true,
+                            decoration: const InputDecoration(
+                              labelText: 'Country',
+                            ),
+                            items: [
+                              const DropdownMenuItem(
+                                value: '',
+                                child: Text('All countries'),
+                              ),
+                              for (final item in countryItems)
+                                DropdownMenuItem(
+                                  value: item.code,
+                                  child: Text('${item.name} (${item.code})'),
+                                ),
+                            ],
+                            onChanged: (s) => update(() => country = s ?? ''),
+                          ),
+                          const SizedBox(height: 16),
+                        ],
                         TextField(
                           controller: city,
                           decoration: const InputDecoration(
                             labelText: 'City',
-                            hintText: 'Almaty, Astana, London…',
+                            hintText: 'Almaty, Lagos, London…',
                           ),
                         ),
                         const SizedBox(height: 16),
                         DropdownButtonFormField<String>(
+                          // Keep Flutter 3.29 compatibility (initialValue added in 3.33).
+                          // ignore: deprecated_member_use
                           value:
-                              [
-                                    '',
-                                    'Hackathon',
-                                    'Conference',
-                                    'Workshop',
-                                    'Meetup',
-                                    'Lecture',
-                                    'Other',
-                                  ].contains(category)
+                              categoryItems.any((c) => c.$1 == category)
                                   ? category
                                   : '',
                           isExpanded: true,
@@ -328,20 +392,14 @@ class _ExploreScreenState extends State<ExploreScreen> {
                             labelText: 'Category',
                           ),
                           items: [
-                            for (final value in [
-                              '',
-                              'Hackathon',
-                              'Conference',
-                              'Workshop',
-                              'Meetup',
-                              'Lecture',
-                              'Other',
-                            ])
+                            const DropdownMenuItem(
+                              value: '',
+                              child: Text('All categories'),
+                            ),
+                            for (final item in categoryItems)
                               DropdownMenuItem(
-                                value: value,
-                                child: Text(
-                                  value.isEmpty ? 'All categories' : value,
-                                ),
+                                value: item.$1,
+                                child: Text(item.$2),
                               ),
                           ],
                           onChanged: (s) => update(() => category = s ?? ''),
@@ -367,6 +425,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                             dialog,
                             CatalogueQuery(
                               keyword: _search.text,
+                              country: country,
                               city: city.text.trim(),
                               category: category,
                               feed: upcoming ? 'Upcoming' : 'For you',

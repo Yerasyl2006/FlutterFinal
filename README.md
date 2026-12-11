@@ -27,13 +27,13 @@ The two buttons on Login fill these credentials; tap **LetРІР‚в„ўs go**
 
 Exactly four tabs, in order: **Create РІвЂ вЂ™ Explore РІвЂ вЂ™ Reels РІвЂ вЂ™ Profile**. Each tab has its own Navigator and retains its stack and draft/search state. Authentication gates the main app.
 
-- Explore: debounced search, city/category/topic filters, date-first sorting, pagination, refresh, featured carousel, interest selectors and community posts.
-- Event details: venue/date/format/price, organizer, HTTPS and email links, native sharing, saves, likes, registration, personal QR ticket and event group.
+- Explore: debounced search, country/category/date filters, start-date sorting, pagination, refresh, featured carousel and community posts (sourced from Kindred Events via backend proxy).
+- Event details: venue/date/timezone/format/price, organizer, HTTPS and email links, Kindred ticket/event links, local Open-Meteo weather section (strictly capped at 16 days), native sharing, saves, likes, registration, personal QR ticket and event group.
 - Organizer tools: shared create/edit form, cover import, date/time pickers, field validation, request locking, moderation status, archive/restore and confirmed permanent deletion.
 - Community: persisted posts, likes, comments, organizer follows and content reports. Registered participants can read/send event-group messages; failed sends preserve the composer.
 - Reels: bundled original motion-graphic demo video, vertical paging, active-video playback, lifecycle pause, progress, comments, sharing, save and follow actions. The offline video is a brand animation, not footage of a real event.
 - Profile: actual created/saved/joined counts, My Events, Saves, Likes, Archived, tickets and Settings. Settings persist theme/default category/update preference; photo files use the documents directory.
-- About: package version, build number, mode, environment, catalogue/backend host and licences.
+- About: package version, build number, mode, environment, catalogue source, weather/backend hosts and licences.
 
 ## Screenshots
 
@@ -52,32 +52,71 @@ These are actual Flutter widget-rendered screens, not design mockups. They do no
 4. ChangeNotifiers own loading/error/data and reject duplicate in-flight operations.
 5. Shared widgets render loading/error/empty/content; token, preferences, photos and cache use separate storage.
 
-See [architecture](docs/architecture.md), [Decisions](docs/decisions.md), [API contract](docs/api/contract.md), [team allocation](TEAM.md), [defence guide](docs/defence-ru.md), and [final-only status](docs/final-requirements.md).
+See [architecture](docs/architecture.md), [Decisions](docs/decisions.md), [API documentation](docs/API_DOCUMENTATION.md), [API contract](docs/api/contract.md), [team allocation](TEAM.md), [defence guide](docs/defence-ru.md), and [final-only status](docs/final-requirements.md).
 
 ## Live REST configuration
 
 ```powershell
+Copy-Item .env.example .env
+# Set KINDRED_API_KEY in backend-only .env (never in Flutter, env/prod.json, or Postman).
 Copy-Item env/prod.example.json env/prod.json
-# Set CATALOGUE_API_KEY and BACKEND_API_HOST in this ignored local file.
+# Set BACKEND_API_HOST in this ignored local file.
 flutter run --dart-define-from-file=env/prod.json
 ```
 
-The catalogue adapter uses [Ticketmaster Discovery v2](https://developer.ticketmaster.com/products-and-docs/apis/discovery-api/v2/). It sends actual `keyword`, `city`, `startDateTime`, `page`, `size` and `sort` parameters. Its nested mapper handles venues, images, classifications, prices and dates. Kazakhstan coverage has **not** been verified without an API key; test the intended city before choosing this provider for the live defence. Nearby means the selected city, not GPS distance. Relevance is the providerРІР‚в„ўs ranking, not a computed popularity score. Online/Hybrid is an organizer-event field; the public provider does not offer that filter in this adapter.
+The public catalogue uses [Kindred Events API v1](https://www.kindredoo.com), proxied through Qadam's Python backend (`/api/catalogue/events`, `/api/catalogue/events/{id}`, `/api/catalogue/categories`, `/api/catalogue/countries`) so `KINDRED_API_KEY` stays strictly server-side. Search sends `q`, `country`, `category`, `from`, `page` (1-based), `limit`, and `sort`. Event details also query [Open-Meteo](https://open-meteo.com) geocoding (`geocoding-api.open-meteo.com`) and forecasts (`api.open-meteo.com`, no API key required), caching responses locally and strictly restricting forecasts to Open-Meteo's 16-day horizon in the event's local timezone.
 
-The second source is the runnable Python/SQLite course backend in [backend/](backend/README.md), implementing [the documented contract](docs/api/contract.md). The actual Flutter HTTP repositories completed login, image upload, CRUD, scoped saves, registration, chat and 401 handling over a temporary trusted HTTPS endpoint; sanitized evidence is in `docs/validation/https-backend-smoke.json`. A permanent hostname is not provisioned. The public Ticketmaster catalogue still requires the team's private key and live coverage validation. Missing catalogue configuration is shown honestly. No Firebase SDK is used.
+The third component is the runnable Python/SQLite course backend in [backend/](backend/README.md), implementing [the documented contract](docs/api/contract.md). The actual Flutter HTTP repositories completed login, image upload, CRUD, scoped saves, registration, chat and 401 handling over a temporary trusted HTTPS endpoint; sanitized evidence is in `docs/validation/https-backend-smoke.json`. A permanent hostname is not provisioned yet, and `KINDRED_API_KEY` must be configured in the backend environment before live catalogue searches return events (`503` otherwise without leaking secrets). No Firebase SDK is used.
 
 ## Checks
 
-```powershell
-flutter analyze --no-pub
+```sh
+flutter analyze
 dart format --output=none --set-exit-if-changed .
-flutter test --no-pub
-powershell -ExecutionPolicy Bypass -File tool/check_layers.ps1
-# Git Bash alternative:
+flutter test
 sh tool/check_layers.sh
+python3 -m unittest discover -s backend -p test_server.py -v
 ```
 
-There are **105 passing automated tests**, including model, repository, ChangeNotifier, HTTP and widget coverage. The final full run reported **00:06** offline. `flutter analyze` reports **No issues found**, `dart format .` reports **0 changed**, and the layer checker prints nothing. See the actual logs in `docs/validation/`. Documentation rendering is a separate offline check: `flutter test tool/render_screenshots_test.dart --no-pub`.
+Latest verified local check outputs (Flutter 3.47.3 / Dart 3.13.3, Python 3.9):
+
+```text
+$ flutter analyze
+Analyzing FlutterFinal...
+No issues found! (ran in 4.7s)
+
+$ dart format --output=none --set-exit-if-changed .
+Formatted 106 files (0 changed) in 0.21 seconds.
+
+$ flutter test
+00:10 +118: All tests passed!
+
+$ python3 -m unittest discover -s backend -p test_server.py -v
+Ran 19 tests in 7.771s
+OK
+```
+
+There are **118 passing automated Flutter tests** (unit, `MockClient` HTTP, repository, `ChangeNotifier`, and widget tests covering Kindred, Open-Meteo weather, auth, CRUD, caching, and navigation) plus **19 passing backend HTTP/SQLite integration tests**, and `sh tool/check_layers.sh` prints nothing and exits `0`. Documentation rendering is a separate offline check: `flutter test tool/render_screenshots_test.dart`.
+
+## Team
+
+| Member | Owned features & layers | Reviewer |
+|---|---|---|
+| Tasbolat Yerassyl | `catalogue`, `weather`, `community`, `reels`, `event_details`, `favorites`, `core/api`, `core/theme`, `core/widgets` | Abiev Bekarys |
+| Abiev Bekarys | `auth`, `my_events`, `create_event`, `registration`, `chat`, `profile`, `settings`, `about`, `core/env.dart`, `core/state`, `core/storage`, `core/navigation`, `main.dart`, release | Tasbolat Yerassyl |
+
+## Decisions
+
+1. `Provider` + `ChangeNotifier` manage feature loading, error, and data state instead of global mutable singletons (Tasbolat Yerassyl).
+2. A single `ApiClient` enforces `Uri.https`, a 10-second timeout, debug-only logging, and `ApiException` mapping rather than per-screen HTTP calls (Tasbolat Yerassyl).
+3. Public Open-Meteo requests omit Bearer headers while protected backend clients (including Kindred catalogue proxy routes) inject session tokens from `SecureStore` (Tasbolat Yerassyl).
+4. Kindred Events API v1 serves as the primary event catalogue via a backend proxy so `KINDRED_API_KEY` stays server-only and never enters Flutter or Postman (Tasbolat Yerassyl).
+5. `HttpCatalogueRepository` and `HttpWeatherRepository` cache responses in `getApplicationDocumentsDirectory()` and `WeatherForecast` enforces a strict 16-day forecast limit in the event's timezone (Tasbolat Yerassyl).
+6. `SecureStore` encapsulates raw session tokens and SHA-256 fingerprints so repositories and screens never handle token strings (Abiev Bekarys).
+7. `SettingsNotifier` reads `SharedPreferences` before `runApp` so dark mode and default category load without a theme flash (Abiev Bekarys).
+8. `AuthGate` tears down `SessionScope` on sign-out or `401` revocation so user state never leaks across sessions (Abiev Bekarys).
+9. `AppShell` uses four independent `Navigator` tabs inside `IndexedStack` plus `ReelsObserver` to preserve form state and pause inactive video playback (Abiev Bekarys).
+10. Release signing requires a dedicated local keystore via `android/key.properties` with zero fallback to debug signing (Abiev Bekarys).
 
 ## Android release
 
@@ -132,7 +171,7 @@ iOS scaffolding and usage descriptions are included, but no iOS build was perfor
 
 Repository: https://github.com/Yerasyl2006/FlutterFinal . Signed arm64 APKs and symbol archives: [v1.0.0](https://github.com/Yerasyl2006/FlutterFinal/releases/tag/v1.0.0) and [v1.1.0](https://github.com/Yerasyl2006/FlutterFinal/releases/tag/v1.1.0). Both are published now; neither publication proves that the week-15 deadline was met.
 
-The independent SQLite HTTP backend is now implemented and tested: [backend setup](backend/README.md). A trusted HTTPS tunnel is available as an explicitly started **temporary demo**, not stable hosting. Actual Flutter repository HTTPS evidence is in `docs/validation/https-backend-smoke.json`. The public Ticketmaster adapter still needs the team's private API key and a live coverage/Postman check. Offline release APKs deliberately use `USE_FAKES=true`; source can run with the real backend using the generated live config. The screenshot/video provided earlier show offline emulator mode.
+The independent SQLite HTTP backend is now implemented and tested: [backend setup](backend/README.md). It hosts auth, organizer CRUD, saves, registrations, community, chat, and the authenticated Kindred Events proxy (`/api/catalogue/*`) so `KINDRED_API_KEY` stays strictly in backend env. Actual Flutter repository HTTPS evidence is in `docs/validation/https-backend-smoke.json`. Supplying `KINDRED_API_KEY` on the deployed backend and running live Postman/device verification still remain manual team actions. Offline release APKs deliberately use `USE_FAKES=true`; source can run with the real backend using `env/prod.json`. The screenshot/video provided earlier show offline emulator mode.
 
 Photo covers/profile images in live mode now upload to the backend and persist as HTTPS URLs. Separate Python HTTP integration tests are under `backend/test_server.py`; offline Flutter tests remain the required fast suite. The online tool is intentionally excluded from default tests.
 

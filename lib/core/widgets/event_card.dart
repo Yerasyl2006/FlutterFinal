@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../api/api_exception.dart';
+import '../../features/catalogue/domain/catalogue_repository.dart';
 import '../../features/catalogue/domain/event.dart';
 import '../../features/favorites/presentation/favorites_notifier.dart';
 import '../../features/event_details/presentation/event_details_screen.dart';
+import '../../features/my_events/domain/personal_event_repository.dart';
 import '../navigation/routes.dart';
 import 'event_artwork.dart';
 import 'ui_actions.dart';
@@ -29,6 +32,18 @@ String eventDate(Event event) =>
     event.tags.contains('Date TBA')
         ? 'DATE TBA'
         : shortDate(event.startAt.toLocal());
+
+Future<Event> resolveEventById(BuildContext context, String id) async {
+  final catalogue = context.read<CatalogueRepository>();
+  final personal = context.read<PersonalEventRepository>();
+  try {
+    return await catalogue.getById(id);
+  } on NotFoundException {
+    return personal.getById(id);
+  } on ConfigurationException {
+    return personal.getById(id);
+  }
+}
 
 void openEvent(BuildContext context, Event event) {
   Navigator.of(context).push(
@@ -107,11 +122,18 @@ class EventCard extends StatelessWidget {
                                 showFailure(context, vm.error);
                               }
                             },
-                    icon: Icon(
-                      favorites.isSaved(event)
-                          ? Icons.bookmark_rounded
-                          : Icons.bookmark_border_rounded,
-                    ),
+                    icon:
+                        favorites.busy
+                            ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                            : Icon(
+                              favorites.isSaved(event)
+                                  ? Icons.bookmark_rounded
+                                  : Icons.bookmark_border_rounded,
+                            ),
                   ),
                 ),
               ],
@@ -139,7 +161,7 @@ class EventCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    '${event.venue.city} · ${event.venue.name}',
+                    '${event.venue.locationLabel.isEmpty ? event.venue.city : event.venue.locationLabel} · ${event.venue.name}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
