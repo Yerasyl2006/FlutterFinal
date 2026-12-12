@@ -1,0 +1,137 @@
+
+┌─────────────────────────────────────────────────────────┐
+│ A new version of Flutter is available!                  │
+│                                                         │
+│ To update to the latest version, run "flutter upgrade". │
+└─────────────────────────────────────────────────────────┘
+00:00 +0: loading C:/dev/QadamEvents/test/core/api_client_test.dart
+00:00 +0: C:/dev/QadamEvents/test/core/api_client_test.dart: HTTP 401 maps to the correct exception
+00:00 +1: C:/dev/QadamEvents/test/core/api_client_test.dart: HTTP 404 maps to the correct exception
+00:00 +2: C:/dev/QadamEvents/test/core/api_client_test.dart: HTTP 422 maps to the correct exception
+00:00 +3: C:/dev/QadamEvents/test/core/api_client_test.dart: HTTP 429 maps to the correct exception
+00:00 +4: C:/dev/QadamEvents/test/core/api_client_test.dart: HTTP 500 maps to the correct exception
+00:00 +5: C:/dev/QadamEvents/test/core/api_client_test.dart: HTTP 503 maps to the correct exception
+00:00 +6: C:/dev/QadamEvents/test/core/api_client_test.dart: 429 parses Retry-After header when body lacks error message
+00:00 +7: C:/dev/QadamEvents/test/core/api_client_test.dart: Socket exception maps to offline
+00:00 +8: C:/dev/QadamEvents/test/core/api_client_test.dart: Timeout maps to offline
+00:00 +9: C:/dev/QadamEvents/test/core/api_client_test.dart: Malformed JSON maps to bad response
+00:00 +10: C:/dev/QadamEvents/test/core/api_client_test.dart: Public API never receives Bearer credentials
+00:00 +11: C:/dev/QadamEvents/test/core/api_client_test.dart: Protected API receives Bearer and JSON POST
+00:00 +12: C:/dev/QadamEvents/test/core/api_client_test.dart: DELETE accepts 204 without attempting JSON decode
+00:00 +13: C:/dev/QadamEvents/test/core/api_client_test.dart: 401 triggers session callback
+00:00 +14: C:/dev/QadamEvents/test/core/api_client_test.dart: Missing backend fails honestly
+00:00 +15: C:/dev/QadamEvents/test/core/api_client_test.dart: Every exception has a specific user message
+00:00 +16: C:/dev/QadamEvents/test/core/live_media_test.dart: Existing HTTPS photo is reused without an upload request
+00:00 +17: C:/dev/QadamEvents/test/core/live_media_test.dart: Local photo is uploaded with session and replaced by HTTPS URL
+00:00 +18: C:/dev/QadamEvents/test/core/live_media_test.dart: An oversized image is rejected before sending it
+00:00 +19: C:/dev/QadamEvents/test/core/live_media_test.dart: A server media response without HTTPS is a bad response
+00:00 +20: C:/dev/QadamEvents/test/features/about/about_screen_test.dart: About exposes Kindred source, Open-Meteo host, and environment
+00:01 +21: C:/dev/QadamEvents/test/features/about/about_screen_test.dart: About exposes Kindred source, Open-Meteo host, and environment
+00:01 +22: C:/dev/QadamEvents/test/features/about/about_screen_test.dart: About exposes Kindred source, Open-Meteo host, and environment
+00:01 +23: C:/dev/QadamEvents/test/features/about/about_screen_test.dart: About exposes Kindred source, Open-Meteo host, and environment
+00:01 +24: C:/dev/QadamEvents/test/features/about/about_screen_test.dart: About exposes Kindred source, Open-Meteo host, and environment
+00:01 +25: C:/dev/QadamEvents/test/features/about/about_screen_test.dart: About exposes Kindred source, Open-Meteo host, and environment
+00:01 +26: C:/dev/QadamEvents/test/features/about/about_screen_test.dart: About exposes Kindred source, Open-Meteo host, and environment
+00:01 +27: C:/dev/QadamEvents/test/features/about/about_screen_test.dart: About exposes Kindred source, Open-Meteo host, and environment
+00:01 +28: C:/dev/QadamEvents/test/features/about/about_screen_test.dart: About exposes Kindred source, Open-Meteo host, and environment
+00:01 +29: C:/dev/QadamEvents/test/features/about/about_screen_test.dart: About exposes Kindred source, Open-Meteo host, and environment
+00:01 +30: C:/dev/QadamEvents/test/features/about/about_screen_test.dart: About exposes Kindred source, Open-Meteo host, and environment
+00:01 +31: C:/dev/QadamEvents/test/features/about/about_screen_test.dart: About exposes Kindred source, Open-Meteo host, and environment
+00:01 +32: C:/dev/QadamEvents/test/features/about/about_screen_test.dart: About exposes Kindred source, Open-Meteo host, and environment
+00:01 +33: C:/dev/QadamEvents/test/features/auth/auth_test.dart: Auth gate displays login without a session
+00:01 +34: C:/dev/QadamEvents/test/features/auth/auth_test.dart: Auth gate displays login without a session
+00:01 +35: C:/dev/QadamEvents/test/features/auth/auth_test.dart: Auth gate displays login without a session
+00:01 +36: C:/dev/QadamEvents/test/features/auth/auth_test.dart: Auth gate displays login without a session
+00:01 +37: C:/dev/QadamEvents/test/features/auth/auth_test.dart: Auth gate displays login without a session
+00:01 +38: C:/dev/QadamEvents/test/features/auth/auth_test.dart: Auth gate displays login without a session
+00:01 +39: C:/dev/QadamEvents/test/features/auth/auth_test.dart: Auth gate displays login without a session
+00:01 +40: C:/dev/QadamEvents/test/features/auth/auth_test.dart: Auth gate displays login without a session
+00:01 +41: C:/dev/QadamEvents/test/features/auth/auth_test.dart: Auth gate displays login without a session
+00:02 +42: C:/dev/QadamEvents/test/features/auth/auth_test.dart: Auth gate displays login without a session
+00:02 +43: C:/dev/QadamEvents/test/features/auth/auth_test.dart: Auth gate displays login without a session
+00:02 +44: C:/dev/QadamEvents/test/features/auth/auth_test.dart: Auth gate displays login without a session
+00:02 +45: C:/dev/QadamEvents/test/features/auth/auth_test.dart: Auth gate displays login without a session
+00:02 +46: C:/dev/QadamEvents/test/features/auth/auth_test.dart: Auth gate displays login without a session
+00:02 +47: C:/dev/QadamEvents/test/features/auth/auth_test.dart: Auth gate displays login without a session
+00:02 +48: C:/dev/QadamEvents/test/features/auth/auth_test.dart: Auth gate displays login without a session
+00:02 +49: C:/dev/QadamEvents/test/features/auth/auth_test.dart: Auth gate displays login without a session
+00:02 +50: C:/dev/QadamEvents/test/features/auth/auth_test.dart: Auth gate displays login without a session
+00:02 +51: C:/dev/QadamEvents/test/features/auth/auth_test.dart: Auth gate displays login without a session
+00:02 +52: C:/dev/QadamEvents/test/features/auth/auth_test.dart: Auth gate displays login without a session
+00:02 +53: C:/dev/QadamEvents/test/features/catalogue/explore_screen_test.dart: Catalogue displays offline error and working Retry
+00:02 +54: C:/dev/QadamEvents/test/features/catalogue/explore_screen_test.dart: Catalogue displays offline error and working Retry
+00:02 +55: C:/dev/QadamEvents/test/features/catalogue/explore_screen_test.dart: Catalogue displays offline error and working Retry
+00:03 +56: C:/dev/QadamEvents/test/features/catalogue/explore_screen_test.dart: Catalogue displays offline error and working Retry
+00:03 +57: C:/dev/QadamEvents/test/features/catalogue/explore_screen_test.dart: Catalogue displays offline error and working Retry
+00:03 +58: C:/dev/QadamEvents/test/features/catalogue/explore_screen_test.dart: Catalogue displays offline error and working Retry
+00:03 +59: C:/dev/QadamEvents/test/features/chat/chat_test.dart: Chat refuses unregistered participants
+00:04 +60: C:/dev/QadamEvents/test/features/chat/chat_test.dart: Chat refuses unregistered participants
+00:04 +61: C:/dev/QadamEvents/test/features/community/community_test.dart: Community posts render repository data
+00:04 +62: C:/dev/QadamEvents/test/features/community/community_test.dart: Community posts render repository data
+00:04 +63: C:/dev/QadamEvents/test/features/community/community_test.dart: Community posts render repository data
+00:04 +64: C:/dev/QadamEvents/test/features/community/community_test.dart: Community posts render repository data
+00:04 +65: C:/dev/QadamEvents/test/features/community/community_test.dart: Community posts render repository data
+00:04 +66: C:/dev/QadamEvents/test/features/community/community_test.dart: Community posts render repository data
+00:04 +67: C:/dev/QadamEvents/test/features/community/community_test.dart: Community posts render repository data
+00:04 +68: C:/dev/QadamEvents/test/features/create_event/create_event_screen_test.dart: Any signed-in user can access Create Event form directly
+00:04 +69: C:/dev/QadamEvents/test/features/create_event/create_event_screen_test.dart: Any signed-in user can access Create Event form directly
+00:04 +70: C:/dev/QadamEvents/test/features/create_event/create_event_screen_test.dart: Any signed-in user can access Create Event form directly
+00:04 +71: C:/dev/QadamEvents/test/features/create_event/create_event_screen_test.dart: Any signed-in user can access Create Event form directly
+00:04 +72: C:/dev/QadamEvents/test/features/create_event/create_event_screen_test.dart: Any signed-in user can access Create Event form directly
+00:04 +73: C:/dev/QadamEvents/test/features/create_event/create_event_screen_test.dart: Any signed-in user can access Create Event form directly
+00:04 +74: C:/dev/QadamEvents/test/features/create_event/create_event_screen_test.dart: Any signed-in user can access Create Event form directly
+00:04 +75: C:/dev/QadamEvents/test/features/create_event/create_event_screen_test.dart: Any signed-in user can access Create Event form directly
+00:04 +76: C:/dev/QadamEvents/test/features/create_event/create_event_screen_test.dart: Any signed-in user can access Create Event form directly
+00:04 +77: C:/dev/QadamEvents/test/features/create_event/create_event_screen_test.dart: Any signed-in user can access Create Event form directly
+00:04 +78: C:/dev/QadamEvents/test/features/create_event/create_event_screen_test.dart: Any signed-in user can access Create Event form directly
+00:04 +79: C:/dev/QadamEvents/test/features/create_event/create_event_screen_test.dart: Any signed-in user can access Create Event form directly
+00:04 +80: C:/dev/QadamEvents/test/features/create_event/create_event_screen_test.dart: Any signed-in user can access Create Event form directly
+00:04 +81: C:/dev/QadamEvents/test/features/create_event/create_event_screen_test.dart: Any signed-in user can access Create Event form directly
+00:04 +82: C:/dev/QadamEvents/test/features/create_event/create_event_screen_test.dart: Any signed-in user can access Create Event form directly
+00:04 +83: C:/dev/QadamEvents/test/features/create_event/create_event_screen_test.dart: Any signed-in user can access Create Event form directly
+00:04 +84: C:/dev/QadamEvents/test/features/create_event/create_event_screen_test.dart: Any signed-in user can access Create Event form directly
+00:04 +85: C:/dev/QadamEvents/test/features/create_event/create_event_screen_test.dart: Any signed-in user can access Create Event form directly
+00:04 +86: C:/dev/QadamEvents/test/features/create_event/create_event_screen_test.dart: Any signed-in user can access Create Event form directly
+00:04 +87: C:/dev/QadamEvents/test/features/create_event/create_event_screen_test.dart: Any signed-in user can access Create Event form directly
+00:05 +88: C:/dev/QadamEvents/test/features/create_event/create_event_screen_test.dart: Any signed-in user can access Create Event form directly
+00:05 +89: C:/dev/QadamEvents/test/features/create_event/create_event_screen_test.dart: Any signed-in user can access Create Event form directly
+00:05 +90: C:/dev/QadamEvents/test/features/event_details/event_details_screen_test.dart: Event details render nested venue and weather forecast with Open-Meteo attribution
+00:05 +91: C:/dev/QadamEvents/test/features/event_details/event_details_screen_test.dart: Event details render nested venue and weather forecast with Open-Meteo attribution
+00:05 +92: C:/dev/QadamEvents/test/features/event_details/event_details_screen_test.dart: Event details render nested venue and weather forecast with Open-Meteo attribution
+00:05 +93: C:/dev/QadamEvents/test/features/event_details/event_details_screen_test.dart: Event details render nested venue and weather forecast with Open-Meteo attribution
+00:05 +94: C:/dev/QadamEvents/test/features/catalogue/explore_screen_test.dart: Explore removes promotional headers, expands search, and resets filter via X on iPhone 13
+00:05 +95: C:/dev/QadamEvents/test/features/catalogue/explore_screen_test.dart: Explore removes promotional headers, expands search, and resets filter via X on iPhone 13
+00:05 +96: C:/dev/QadamEvents/test/features/catalogue/explore_screen_test.dart: Explore removes promotional headers, expands search, and resets filter via X on iPhone 13
+00:06 +97: C:/dev/QadamEvents/test/features/catalogue/explore_screen_test.dart: Explore removes promotional headers, expands search, and resets filter via X on iPhone 13
+00:06 +98: C:/dev/QadamEvents/test/features/catalogue/explore_screen_test.dart: Explore removes promotional headers, expands search, and resets filter via X on iPhone 13
+00:06 +99: C:/dev/QadamEvents/test/features/catalogue/explore_screen_test.dart: Explore removes promotional headers, expands search, and resets filter via X on iPhone 13
+00:06 +100: C:/dev/QadamEvents/test/features/catalogue/explore_screen_test.dart: Explore removes promotional headers, expands search, and resets filter via X on iPhone 13
+00:06 +101: C:/dev/QadamEvents/test/features/catalogue/explore_screen_test.dart: Explore removes promotional headers, expands search, and resets filter via X on iPhone 13
+00:06 +102: C:/dev/QadamEvents/test/features/catalogue/explore_screen_test.dart: Explore removes promotional headers, expands search, and resets filter via X on iPhone 13
+00:06 +103: C:/dev/QadamEvents/test/features/catalogue/explore_screen_test.dart: Explore removes promotional headers, expands search, and resets filter via X on iPhone 13
+00:06 +104: C:/dev/QadamEvents/test/features/catalogue/explore_screen_test.dart: Explore removes promotional headers, expands search, and resets filter via X on iPhone 13
+00:06 +105: C:/dev/QadamEvents/test/features/catalogue/explore_screen_test.dart: Explore removes promotional headers, expands search, and resets filter via X on iPhone 13
+00:06 +106: C:/dev/QadamEvents/test/features/catalogue/explore_screen_test.dart: Explore removes promotional headers, expands search, and resets filter via X on iPhone 13
+00:06 +107: C:/dev/QadamEvents/test/features/profile/profile_screen_test.dart: My Events displays 503 error and working Retry
+00:07 +108: C:/dev/QadamEvents/test/features/profile/profile_screen_test.dart: My Events displays 503 error and working Retry
+00:07 +109: C:/dev/QadamEvents/test/features/profile/profile_screen_test.dart: My Events displays 503 error and working Retry
+00:07 +110: C:/dev/QadamEvents/test/features/create_event/create_event_screen_test.dart: Event form preserves fields when switching tabs
+00:07 +111: C:/dev/QadamEvents/test/features/create_event/create_event_screen_test.dart: Event form preserves fields when switching tabs
+00:07 +112: C:/dev/QadamEvents/test/features/create_event/create_event_screen_test.dart: Event form preserves fields when switching tabs
+00:07 +113: C:/dev/QadamEvents/test/features/create_event/create_event_screen_test.dart: Event form preserves fields when switching tabs
+00:07 +114: C:/dev/QadamEvents/test/features/create_event/create_event_screen_test.dart: Event form preserves fields when switching tabs
+00:07 +115: C:/dev/QadamEvents/test/features/create_event/create_event_screen_test.dart: Event form preserves fields when switching tabs
+00:07 +116: C:/dev/QadamEvents/test/features/create_event/create_event_screen_test.dart: Event form preserves fields when switching tabs
+00:07 +117: C:/dev/QadamEvents/test/features/create_event/create_event_screen_test.dart: Event form preserves fields when switching tabs
+00:07 +118: C:/dev/QadamEvents/test/features/create_event/create_event_screen_test.dart: Event form preserves fields when switching tabs
+00:07 +119: C:/dev/QadamEvents/test/features/create_event/create_event_screen_test.dart: Event form preserves fields when switching tabs
+00:07 +120: C:/dev/QadamEvents/test/features/settings/settings_test.dart: Settings exposes persistent dark mode
+00:07 +121: C:/dev/QadamEvents/test/features/settings/settings_test.dart: Settings exposes persistent dark mode
+00:08 +122: C:/dev/QadamEvents/test/features/profile/profile_screen_test.dart: A successful create opens My Events even if Profile was showing Settings and Saves
+00:08 +123: C:/dev/QadamEvents/test/features/profile/profile_screen_test.dart: A successful create opens My Events even if Profile was showing Settings and Saves
+00:08 +124: C:/dev/QadamEvents/test/features/profile/profile_screen_test.dart: A successful create opens My Events even if Profile was showing Settings and Saves
+00:08 +125: C:/dev/QadamEvents/test/features/profile/profile_screen_test.dart: A successful create opens My Events even if Profile was showing Settings and Saves
+00:08 +126: C:/dev/QadamEvents/test/features/profile/profile_screen_test.dart: A successful create opens My Events even if Profile was showing Settings and Saves
+00:09 +127: C:/dev/QadamEvents/test/features/profile/profile_screen_test.dart: ProfileSectionBar animates active label switch cleanly at iPhone 13 width
+00:09 +128: C:/dev/QadamEvents/test/features/profile/profile_screen_test.dart: AppShell renders glass bottom bar and all 4 tabs cleanly at iPhone 13 width
+00:10 +129: All tests passed!

@@ -34,7 +34,6 @@ class AuthNotifier extends FeatureNotifier {
     });
   }
 
-  // Session revocation must bypass the normal in-flight operation guard.
   Future<void> expireSession() async {
     user = null;
     resolved = true;

@@ -1,13 +1,12 @@
-Qadam Events — current verification
+Qadam Events — local recheck, 2026-12-11
 
-Flutter offline tests: 105 passed; runner 00:06.
-flutter analyze: No issues found.
-dart format .: 79 files, 0 changed.
-Layer checker: empty output.
-Backend real local HTTP/SQLite tests: 16 passed, 13.123 seconds.
-Actual Flutter repository HTTPS check: passed; see https-backend-smoke.json.
-GitHub baseline CI: passed. Final revision CI is verified after publication.
-Signed local Android versions: 1.0.0+1 and 1.1.0+2; obfuscated, per-version symbols.
-Emulator offline flow and 120-second recording verified earlier.
+Flutter 3.29.0 / Dart 3.7.0 (Windows):
+  flutter test --no-pub --reporter expanded: 129 passed, runner 00:10.
+  flutter analyze --no-pub: No issues found, 5.2 seconds.
+  Full Flutter test output: windows-flutter-tests-2026-12-11.txt.
 
-Still pending: private Ticketmaster key and real catalogue/locale validation; Postman screenshots; permanent hosting if needed; physical-phone/mobile-data evidence; instructor approval; genuine pair PR reviews and contribution history. Releases published now do not establish a past milestone deadline.
+Backend in the same review: 19 unittest HTTP/SQLite tests passed, 16.357 seconds. Backend source was not changed by the repair.
+
+Application runtime behavior, backend, platform configuration and assets remain unchanged; the pending auth edit only removes a comment. The repair changes only a cross-SDK widget-test finder, an online test-tool expression, and documentation. Existing build() sizes are deliberately preserved; the F13 60-line limit is NOT met.
+
+Formatting: a byte-identical scratch copy of 116 Dart files, 0 changed (1.54 seconds); all original-file SHA-256 hashes unchanged. tool/check_layers.sh: empty output, exit 0. No application behavior, backend, platform or asset changes are included in this documentation/test update. Prior emulator/signing/HTTPS evidence files are historical results, not a new phone/live-provider verification. Kindred credentials/Postman screenshots, genuine pair reviews and contribution acceptance, instructor approval, current final-release APK/symbols, and physical-phone/mobile-data evidence remain open. Two existing releases do not establish a past milestone deadline or contain today's new source changes.

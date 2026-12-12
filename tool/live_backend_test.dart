@@ -38,7 +38,7 @@ class RecordedClient extends http.BaseClient {
 }
 
 void main() {
-  test('Actual Flutter repositories complete the HTTPS backend flow', () async {
+  test('HTTPS backend repository flow', () async {
     if (Env.useFakes || Env.backendHost.isEmpty) {
       fail('Run explicitly with the generated live environment.');
     }
@@ -102,13 +102,8 @@ void main() {
         expect(updated.title, 'Updated HTTPS workshop');
         expect((await events.getById(created.id)).id, created.id);
         await favorites.toggle(user.id, updated, 'saves');
-        expect(
-          (await favorites.list(
-            user.id,
-            'saves',
-          )).any((e) => e.id == created?.id),
-          isTrue,
-        );
+        final savedEvents = await favorites.list(user.id, 'saves');
+        expect(savedEvents.any((e) => e.id == created?.id), isTrue);
         await favorites.toggle(user.id, updated, 'saves');
         final workshop = await events.getById('local-workshop');
         final existing = await registrations.list(user.id);

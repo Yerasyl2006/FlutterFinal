@@ -1,24 +1,30 @@
-# Final Project evidence map (F1вЂ“F18)
+# Final Project evidence map (F1–F18)
 
-Scope follows the userвЂ™s later instruction: the final project, without a separate Lab 2 submission. This map tracks the final briefвЂ™s own requirements and does not claim all external evidence is complete.
+Rechecked on 2026-12-11 against Final_Project_Brief (2).docx. The Final brief also carries over Lab 2 R1–R45; its original text must be checked separately. The project is not claimed fully compliant. The user requested preserving the existing UI and build() sizes.
 
-| Item | Implementation/evidence | Remaining |
+| Item | Current implementation/evidence | Remaining |
 |---|---|---|
-| F1 features/owners | Catalogue, auth, organizer collection, community, registration; TEAM allocation | Human acceptance and real contributions |
-| F2 seven reachable screens | More than seven; auth gate + four tabs + supporting routes | Real-phone walkthrough |
-| F3 auth/storage/401 | SecureStore, AuthGate, logout, API callback; tests | Live auth service validation |
-| F4 growing list | Provider queries, debounce, paging, load more | Live key and response evidence |
-| F5 tested resource join | RegisteredEvent + TicketScreen; join tests | Live two-source demonstration |
-| F6 adaptive/dark/font | Explore + details LayoutBuilder; theme; large-font test | Whole-app device accessibility review |
-| F7 confirmations/states/forms | Shared AsyncView, form validation, request guards, dialogs | Device keyboard/permission walkthrough |
-| F8 two HTTP sources | Ticketmaster adapter + independent CRUD/auth contract; no Firebase | Runnable backend + actual HTTPS repository check complete; Ticketmaster key, coverage and Postman pending |
-| F9 offline cache/retry | Query-specific documents cache; collection error; tested Retry | Live cache fallback device test |
-| F10 errors | Sealed types, exhaustive messages, 401 logout, Retry/status | Live all-status demonstration |
-| F11 offline mode | Persistent fake implementations and bundled video | Emulator completed; physical hardware checks remain |
-| F12 fifteen tests | 105 tests in final green run, 00:06 reported | Completed; separate screenshot-render tool available |
-| F13 analyzer/style/layers | Commands/scripts provided | Completed; analyzer 0, formatter 0 changed, layer log empty |
-| F14 decisions | 15 documented decisions/review owners | Pair review/acceptance |
-| F15 two Releases | Version/build profiles and changelog prepared | Two GitHub Releases published now; historical on-time milestone not established |
-| F16 identity/signing | Custom icon/splash/name/id and dedicated key | Local signed versions and symbols completed; external checklist evidence remains |
-| F17 real phone/About | About implemented | Real phone over mobile data and release screenshot |
-| F18 README/screens/video | README, actual widget screenshots, run/build/team | Actual two-minute emulator recording completed; phone check remains separate |
+| F1 features/owners | Auth, catalogue, community and other feature modules; TEAM owner allocation | Human acceptance and genuine contribution evidence |
+| F2 seven reachable screens | Auth gate, four tabs and supporting routes; widget navigation tests | Whole-app physical-device walkthrough |
+| F3 auth/storage/401 | SecureStore, AuthGate, logout and 401 callback; offline tests | Live/device session evidence |
+| F4 growing list | API paging/query, debounce and query revisions; tests | Real Kindred response evidence |
+| F5 resource join | RegisteredEvent joins Event and Registration; tests | Live demonstration |
+| F6 adaptive/dark/font | Explore and details adapt at 600 px; dark mode and 2x catalogue-font test | Whole-app largest-font/device review |
+| F7 states/forms/confirmations | Shared AsyncView, validators, busy guards and confirmations; widget tests | Physical keyboard/permission walkthrough |
+| F8 public API and CRUD | Kindred proxy, Open-Meteo and included Python/SQLite CRUD backend; no Firebase | Live catalogue and Postman screenshots. The Final brief permits a local mock backend; permanent hosting is not imposed here |
+| F9 cache/offline/retry | File cache, stale banner and collection error/Retry tests | Actual device cache fallback |
+| F10 errors | Typed exceptions, specific messages, 401 teardown and BadResponse debug logging | Live status walkthrough |
+| F11 fake end-to-end | Persistent demo repositories and bundled media; offline widget tests and earlier emulator evidence | Complete exam-machine/device rehearsal |
+| F12 tests | 129/129 offline Flutter tests, runner 00:10 on Flutter 3.29.0; auth gate included | Each owner must understand the tests and defence rules |
+| F13 style/layers | Analyzer 0; scratch formatting 116 files/0 changed with original hashes unchanged; shell layer check empty/exit 0 | NOT MET: Explore build() 157 lines, ReelPlayer 122, Create Event 206. These remain unchanged by request; no exception from the instructor is claimed |
+| F14 decisions | 15 decisions with owner and rejected alternative in docs/decisions.md | Actual pair review/acceptance |
+| F15 two Releases | v1.0.0 and v1.1.0 with arm64 APKs/symbols exist | Existing release tags predate the current main; updated signed final release and week-15 timing evidence remain |
+| F16 branding/signing/checklist | Application identity/resources and prior signed-build evidence | README checklist still has 2 unchecked evidence items; a fresh final APK/symbol archive is needed |
+| F17 physical phone | About screen implemented; emulator evidence retained | Real Android phone over mobile data and docs/screenshot_about_release.png not verified |
+| F18 README/screens/video | Run/build instructions, four screenshots, team/architecture, updated test count and emulator recording | Refresh evidence for the final release; the emulator video does not establish F17 |
+
+## Pair workflow and approval
+
+At this review, GitHub PRs #1–#5 existed but their formal review lists were empty. Both authors need real partner reviews. Commit ratios depend on the required counting method: merge-inclusive history puts Yerassyl below 35%; excluding merges gives a different ratio and is not silently substituted for the brief's command. No artificial history, approvals, phone checks or releases have been created to close these requirements.
+
+PROPOSAL.md now reflects the implemented Kindred/Open-Meteo data sources. Instructor approval of the initial proposal and scope changes is still pending evidence. A missing week-15 milestone cannot be repaired retroactively by a new release.

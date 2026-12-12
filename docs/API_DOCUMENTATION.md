@@ -78,7 +78,7 @@ Flutter does **not** hold `KINDRED_API_KEY`. Instead, authenticated Flutter clie
 | Invalid or expired Qadam session | `401` | Triggers `UnauthorizedException` and clears session in `AuthGate`. |
 | Missing/invalid backend `KINDRED_API_KEY` | `503` / `502` | Returns clear configuration error JSON without exposing secret values. |
 | Event ID not found | `404` | Mapped to `NotFoundException`. |
-| Kindred upstream rate limit | `429` | Preserves `Retry-After` header; mapped to `RateLimitException`. |
+| Kindred upstream rate limit | `429` | Includes the retry delay in the error message; mapped to `RateLimitException`. The backend does not forward a `Retry-After` response header. |
 | Network failure / offline | — | Mapped to `NoConnectionException`; `HttpCatalogueRepository` serves documents-dir cached page with stale indicator only on offline failures. |
 
 ---
@@ -108,10 +108,10 @@ Open-Meteo requires **no API key**. Requests omit Bearer tokens and run through 
 
 All protected endpoints require `Authorization: Bearer <token>`.
 
-- **Health:** `GET /api/health` -> `200` with `storage: "sqlite"`, `catalogueProvider: "kindred"`, `catalogueConfigured: true|false`.
+- **Health:** `GET /api/health` -> `200` with `service: "qadam-course-backend"`, `storage: "sqlite"`, `status: "ok"`, `catalogueConfigured: true|false`, and `mediaBaseConfigured: true|false`.
 - **Auth:** `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/me`, `PUT /api/me`.
 - **Personal Events CRUD (Organizer):** `GET /api/events`, `GET /api/events/{id}`, `POST /api/events` (`201`, enters `pending` moderation), `PUT /api/events/{id}`, `DELETE /api/events/{id}` (`204`).
-- **Favorites & Likes:** `GET /api/saves?kind=saves|likes`, `POST /api/saves`, `DELETE /api/saves/{eventId}?kind=saves|likes`.
-- **Registrations & QR Check-in:** `GET /api/registrations`, `POST /api/registrations`, `POST /api/registrations/checkin`.
-- **Community & Chat:** `GET /api/community?kind=post|message&parentId=...`, `POST /api/community`, `POST /api/community/{id}/react`.
-- **Media Upload:** `POST /api/media` (`multipart/form-data`, PNG/JPEG <= 2 MB) -> `201 { "url": "https://..." }`.
+- **Favorites & Likes:** separate `/api/saves` and `/api/likes` resources, each with `GET`, `POST` (`{ id: eventId }`), and `DELETE /{eventId}`. The current session scopes ownership.
+- **Registrations & QR Check-in:** `GET /api/registrations`, `POST /api/registrations`, `POST /api/registrations/check-in`.
+- **Community & Chat:** `GET /api/community?kind=post|message&parentId=...`, `POST /api/community`, `PUT /api/community/{id}` for likes/saves; only the current user's reaction changes.
+- **Media Upload:** authenticated `POST /api/media` with JSON `{ "base64": "<encoded image>" }`, decoded PNG/JPEG/WebP <= 5,000,000 bytes -> `201 { "id": "...", "url": "https://..." }`. The backend requires an HTTPS public base URL. `GET /api/media/{id}` returns the stored image.

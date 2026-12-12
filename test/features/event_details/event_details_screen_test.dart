@@ -85,13 +85,20 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final saveBtn = find.widgetWithText(OutlinedButton, 'Save');
-    final likeBtn = find.widgetWithText(OutlinedButton, 'Like');
+    // OutlinedButton.icon uses a private subtype on older Flutter SDKs.
+    // Match the button contract rather than its exact runtime type.
+    Finder actionButton(String label) => find.ancestor(
+      of: find.text(label),
+      matching: find.byWidgetPredicate((widget) => widget is OutlinedButton),
+    );
+
+    final saveBtn = actionButton('Save');
+    final likeBtn = actionButton('Like');
     await tester.ensureVisible(likeBtn);
     await tester.tap(likeBtn);
     await tester.pump(const Duration(milliseconds: 10));
 
-    final optimisticLikedBtn = find.widgetWithText(OutlinedButton, 'Liked');
+    final optimisticLikedBtn = actionButton('Liked');
     expect(tester.widget<OutlinedButton>(saveBtn).onPressed, isNotNull);
     expect(tester.widget<OutlinedButton>(optimisticLikedBtn).onPressed, isNull);
 

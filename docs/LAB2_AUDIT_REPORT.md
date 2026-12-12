@@ -1,5 +1,7 @@
 # Lab 2 Compliance Audit & Implementation Report — Qadam Events
 
+> Current Final brief recheck (2026-12-11): this report is historical and its PASS totals do not establish current Final Project compliance. The Windows suite now has 129 passing tests; the F13 build() length limit remains unmet and was deliberately left unchanged. Use docs/final-requirements.md and docs/validation/SUMMARY.txt for the current evidence and remaining human/device/release work.
+
 **Repository:** `/Users/bekarysabiev/Documents/FlutterFinal`
 **Specification Source:** `Lab_02_REST_API_Client.docx` (`/Users/bekarysabiev/Downloads/Lab_02_REST_API_Client.docx`)
 **Updated:** 2026-12-11 (Post-Kindred Events & Open-Meteo Weather Integration)

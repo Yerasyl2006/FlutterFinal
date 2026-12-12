@@ -78,25 +78,19 @@ sh tool/check_layers.sh
 python3 -m unittest discover -s backend -p test_server.py -v
 ```
 
-Latest verified local check outputs (Flutter 3.47.3 / Dart 3.13.3, Python 3.9):
+Latest Windows recheck on 2026-12-11 (Flutter 3.29.0 / Dart 3.7.0):
 
 ```text
-$ flutter analyze
-Analyzing FlutterFinal...
-No issues found! (ran in 4.7s)
+$ flutter analyze --no-pub
+No issues found! (ran in 5.2s)
 
-$ dart format --output=none --set-exit-if-changed .
-Formatted 106 files (0 changed) in 0.21 seconds.
-
-$ flutter test
-00:10 +118: All tests passed!
-
-$ python3 -m unittest discover -s backend -p test_server.py -v
-Ran 19 tests in 7.771s
-OK
+$ flutter test --no-pub --reporter expanded
+00:10 +129: All tests passed!
 ```
 
-There are **118 passing automated Flutter tests** (unit, `MockClient` HTTP, repository, `ChangeNotifier`, and widget tests covering Kindred, Open-Meteo weather, auth, CRUD, caching, and navigation) plus **19 passing backend HTTP/SQLite integration tests**, and `sh tool/check_layers.sh` prints nothing and exits `0`. Documentation rendering is a separate offline check: `flutter test tool/render_screenshots_test.dart`.
+The Save/Like widget regression now matches the OutlinedButton contract across SDKs rather than an exact private runtime type. The 129-test offline suite covers models, HTTP fixtures, notifiers, auth gate, and widgets. A byte-identical scratch copy of 116 Dart files passed formatting with 0 changes; all original-file hashes stayed unchanged. tool/check_layers.sh printed nothing and exited 0. Full output: [Windows test run](docs/validation/windows-flutter-tests-2026-12-11.txt). The same review verified 19/19 Python HTTP/SQLite backend tests; this does not establish live Kindred connectivity or a physical-phone run. CI is configured for Flutter 3.47.3; this local recheck does not claim that unpushed edits have run on GitHub.
+
+Current requirement status is in [the final evidence map](docs/final-requirements.md). Passing tests and analysis do not mean complete Final Project compliance: the F13 limit of 60 lines per build() is still exceeded and has been left unchanged at the user's request. Documentation rendering remains a separate offline check: `flutter test tool/render_screenshots_test.dart`.
 
 ## Team
 
